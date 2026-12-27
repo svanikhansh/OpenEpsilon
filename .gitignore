@@ -14,3 +14,4 @@ __pycache__/
 /private/notebook_own/kernel/
 /private/notebook/kit/
 /private/notebook/kernel_*/
+/private/site/.vercel/
