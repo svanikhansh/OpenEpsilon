@@ -1,15 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenEpsilon</title>
-<meta name="claude:search" content="OpenEpsilon is a progress log for a research project that packs n unit squares into the smallest square for every n from 1 to 1000. Visitors pick a size and see the project's own packing drawn against the grid it beats, then read the score, a chart of every size, the score history, where the remaining gap sits and which search methods worked. Misty pastel blues that deepen down the page, with indigo ink.">
+<meta name="claude:search" content="OpenEpsilon is a progress log for a research project that packs n unit squares into the smallest square for every n from 1 to 1000. Visitors pick a size and see the project's own packing drawn against the grid it beats, then read the score, a chart of every size, the score history, where the remaining gap sits and which search methods worked. A black page with misty pastel blue type, lines and tilted squares.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;
---ink:#1a2150;--soft:#4a5385;
---b0:#edf2fb;--b1:#e2eafc;--b2:#d7e3fc;--b3:#ccdbfd;--b4:#c1d3fe;--b5:#b6ccfe;--b6:#abc4ff;
---plate:#f8faff;--up:#edf2fb;--tilt:#abc4ff;--edge:#3d55c8;
---own:#3d55c8;--pub:#1a2150;--grid:#9aa6d6;--rule:rgba(26,33,80,.16)}
+:root{color-scheme:dark;--ink:#edf2fb;--soft:#b6ccfe;--b0:#000;--b1:#000;--b2:#000;--b3:#000;--b4:#000;--b5:#000;--b6:#000;--plate:#05070f;--up:rgba(237,242,251,.07);--tilt:#abc4ff;--edge:#000;--own:#abc4ff;--pub:#edf2fb;--grid:#4a5385;--rule:rgba(193,211,254,.18);--fill:rgba(193,211,254,.22)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:68px}
 body{margin:0;background:var(--b0);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -21,7 +17,8 @@ p{max-width:66ch;margin:0 0 1em}
 a{color:inherit;text-underline-offset:3px}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--own);outline-offset:3px}
-.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}
+.band{padding:clamp(40px,6vw,96px) max(5vw,16px);border-top:1px solid var(--rule)}
+.hero{border-top:0}
 .wrap{max-width:1180px;margin:0 auto}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--b0) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
 nav .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
@@ -43,7 +40,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
 @keyframes fade{from{opacity:.2;transform:scale(.985)}to{opacity:1;transform:none}}
 .read{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:10px;font-size:15px;color:var(--soft)}
 .read b{color:var(--ink);font-variant-numeric:tabular-nums}
-.u{fill:var(--up);stroke:var(--ink);stroke-width:.04}.t{fill:var(--tilt);stroke:var(--edge);stroke-width:.05}
+.u{fill:var(--up);stroke:#d7e3fc;stroke-width:.04}.t{fill:var(--tilt);stroke:var(--edge);stroke-width:.06}
 .gbox{fill:none;stroke:var(--grid);stroke-width:.06;stroke-dasharray:.25 .18}.obox{fill:none;stroke:var(--ink);stroke-width:.06}
 .lbl{font:500 .42px "Hanken Grotesk",sans-serif;fill:var(--soft)}
 #score{background:var(--b1)}
@@ -53,7 +50,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
 .stats span{display:block;margin-top:8px;color:var(--soft);font-size:15px;max-width:26ch}
 .bars{display:grid;gap:12px;max-width:920px}
 .bar{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 5.4em;gap:14px;align-items:center}
-.bar i{display:block;height:30px;border-radius:0 8px 8px 0;background:var(--b4)}
+.bar i{display:block;height:30px;border-radius:0 8px 8px 0;background:var(--fill)}
 .bar.us i{background:var(--own)}
 .bar span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .cap{font-size:15px;color:var(--soft);margin-top:14px;max-width:70ch}
@@ -66,7 +63,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
 #progress{background:var(--b3)}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:28px;align-items:end}
 .step{display:flex;flex-direction:column;justify-content:flex-end}
-.step i{display:block;background:var(--b5);border-radius:10px 10px 0 0;margin-bottom:10px}
+.step i{display:block;background:var(--fill);border-radius:10px 10px 0 0;margin-bottom:10px}
 .step.us i{background:var(--own)}
 .step b{font:500 26px/1.1 Newsreader,serif;font-variant-numeric:tabular-nums}
 .step span{font-size:14px;color:var(--soft);line-height:1.35;margin-top:4px}
@@ -78,13 +75,13 @@ nav .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
 .m{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 7.5em;gap:18px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:baseline}
 .m b{font-weight:700}.m small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
 .tag{justify-self:start;font-size:14px;font-weight:700;padding:4px 12px;border-radius:99px;border:1.5px solid var(--ink)}
-.tag.win{background:var(--ink);color:var(--b5)}
+.tag.win{background:#abc4ff;border-color:#abc4ff;color:#000}
 .tag.dry{border-style:dashed;color:var(--soft);border-color:var(--soft)}
 #method{background:var(--b6)}
 .rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:20px}
 .rules h3{font-size:22px}
 ul.dry{columns:2 300px;column-gap:40px;padding-left:1.1em;margin:12px 0 0}ul.dry li{margin-bottom:10px;break-inside:avoid}
-footer{background:#1a2150;color:#edf2fb;padding:clamp(40px,5vw,72px) max(5vw,16px)}
+footer{background:#000;border-top:1px solid var(--rule);color:#edf2fb;padding:clamp(40px,5vw,72px) max(5vw,16px)}
 footer h2{color:#edf2fb}
 .on{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;margin:20px 0 36px;border-radius:18px;overflow:hidden}
 .on a{display:block;background:rgba(171,196,255,.1);padding:18px 20px;text-decoration:none;min-height:44px}
