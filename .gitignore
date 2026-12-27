@@ -1,0 +1,16 @@
+# third-party harvested material and submission files: never pushed
+/public/
+/submissions/
+# local tool state
+/.claude/
+/.kaggle-skill/
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+*.lock
+*.tmp
+/private/notebook_own/kit/
+/private/notebook_own/kernel/
+/private/notebook/kit/
+/private/notebook/kernel_*/

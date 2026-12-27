@@ -1,0 +1,1536 @@
+{
+ "pairs": [
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 0.0,
+   "pass": 79,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 71
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 1e-30,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 1e-17,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 1e-16,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 3e-16,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 1e-15,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 3e-15,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_str",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 0.0,
+   "pass": 71,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 79
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 1e-30,
+   "pass": 78,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 72
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 1e-17,
+   "pass": 80,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 70
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 1e-16,
+   "pass": 73,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 77
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 3e-16,
+   "pass": 94,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 56
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 1e-15,
+   "pass": 129,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 21
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 3e-15,
+   "pass": 149,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 1
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 0.0,
+   "pass": 82,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 68
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-30,
+   "pass": 80,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 70
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-17,
+   "pass": 77,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 73
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-16,
+   "pass": 80,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 70
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 3e-16,
+   "pass": 83,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 67
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-15,
+   "pass": 99,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 51
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 3e-15,
+   "pass": 124,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 26
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 0.0,
+   "pass": 73,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 77
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 1e-30,
+   "pass": 81,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 69
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 1e-17,
+   "pass": 72,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 78
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 1e-16,
+   "pass": 76,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 74
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 3e-16,
+   "pass": 83,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 67
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 1e-15,
+   "pass": 127,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 23
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 3e-15,
+   "pass": 149,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 1
+   }
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_edge",
+   "enc": "f64",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 0.0,
+   "pass": 67,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 83
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 1e-30,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 1e-17,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 1e-16,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 3e-16,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 1e-15,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 3e-15,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_str",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 0.0,
+   "pass": 69,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 81
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 1e-30,
+   "pass": 72,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 78
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 1e-17,
+   "pass": 62,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 88
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 1e-16,
+   "pass": 88,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 62
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 3e-16,
+   "pass": 97,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 53
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 1e-15,
+   "pass": 128,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 22
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 3e-15,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 0.0,
+   "pass": 66,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 84
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-30,
+   "pass": 75,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 75
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-17,
+   "pass": 69,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 81
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-16,
+   "pass": 90,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 60
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 3e-16,
+   "pass": 91,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 59
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-15,
+   "pass": 99,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 51
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 3e-15,
+   "pass": 117,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 33
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "s50_float1u",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 0.0,
+   "pass": 78,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 72
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 1e-30,
+   "pass": 73,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 77
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 1e-17,
+   "pass": 78,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 72
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 1e-16,
+   "pass": 71,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 79
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 3e-16,
+   "pass": 99,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 51
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 1e-15,
+   "pass": 118,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 32
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 3e-15,
+   "pass": 148,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 2
+   }
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "edge_edge",
+   "enc": "f64",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 0.0,
+   "pass": 98,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 52
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 1e-30,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 1e-17,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 1e-16,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 3e-16,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 1e-15,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 3e-15,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_str",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 0.0,
+   "pass": 79,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 71
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 1e-30,
+   "pass": 94,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 56
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 1e-17,
+   "pass": 95,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 55
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 1e-16,
+   "pass": 97,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 53
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 3e-16,
+   "pass": 116,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 34
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 1e-15,
+   "pass": 130,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 20
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 3e-15,
+   "pass": 148,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 2
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 0.0,
+   "pass": 94,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 56
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 1e-30,
+   "pass": 104,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 46
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 1e-17,
+   "pass": 87,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 63
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 1e-16,
+   "pass": 90,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 60
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 3e-16,
+   "pass": 90,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 60
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 1e-15,
+   "pass": 110,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 40
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 3e-15,
+   "pass": 136,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 14
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "s50_float1u",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 0.0,
+   "pass": 93,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 57
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 1e-30,
+   "pass": 102,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 48
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 1e-17,
+   "pass": 94,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 56
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 1e-16,
+   "pass": 101,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 49
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 3e-16,
+   "pass": 112,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 38
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 1e-15,
+   "pass": 128,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 22
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 3e-15,
+   "pass": 148,
+   "trials": 150,
+   "fail_reasons": {
+    "Squares overlap (certified)": 2
+   }
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 1e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 3e-14,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 1e-13,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 1e-12,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  },
+  {
+   "kind": "corner_corner",
+   "enc": "f64",
+   "gap": 1e-10,
+   "pass": 150,
+   "trials": 150,
+   "fail_reasons": {}
+  }
+ ],
+ "n5": [
+  {
+   "gap": 0.0,
+   "s50": {
+    "ok": false,
+    "reasons": {
+     "str": "infeasible: Squares overlap (certified)",
+     "float": "infeasible: Squares overlap (certified)"
+    },
+    "L": null
+   },
+   "f64repr": {
+    "ok": false,
+    "reasons": {
+     "str": "infeasible: Squares overlap (certified)",
+     "float": "infeasible: Squares overlap (certified)"
+    },
+    "L": null
+   }
+  },
+  {
+   "gap": 1e-30,
+   "s50": {
+    "ok": false,
+    "reasons": {
+     "str": "ok",
+     "float": "infeasible: Squares overlap (certified)"
+    },
+    "L": null
+   },
+   "f64repr": {
+    "ok": false,
+    "reasons": {
+     "str": "infeasible: Squares overlap (certified)",
+     "float": "infeasible: Squares overlap (certified)"
+    },
+    "L": null
+   }
+  },
+  {
+   "gap": 1e-17,
+   "s50": {
+    "ok": false,
+    "reasons": {
+     "str": "ok",
+     "float": "infeasible: Squares overlap (certified)"
+    },
+    "L": null
+   },
+   "f64repr": {
+    "ok": false,
+    "reasons": {
+     "str": "infeasible: Squares overlap (certified)",
+     "float": "infeasible: Squares overlap (certified)"
+    },
+    "L": null
+   }
+  },
+  {
+   "gap": 1e-16,
+   "s50": {
+    "ok": false,
+    "reasons": {
+     "str": "ok",
+     "float": "infeasible: Squares overlap (certified)"
+    },
+    "L": null
+   },
+   "f64repr": {
+    "ok": false,
+    "reasons": {
+     "str": "infeasible: Squares overlap (certified)",
+     "float": "infeasible: Squares overlap (certified)"
+    },
+    "L": null
+   }
+  },
+  {
+   "gap": 3e-16,
+   "s50": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118654800000000000000000000000000000000000"
+   },
+   "f64repr": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118654800000000000000000000000000000000000"
+   }
+  },
+  {
+   "gap": 1e-15,
+   "s50": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118654852440084436210492674468471259876771"
+   },
+   "f64repr": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118654830000000000000000000000000000000000"
+   }
+  },
+  {
+   "gap": 3e-15,
+   "s50": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118655060000000000000000000000000000000000"
+   },
+   "f64repr": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118655060000000000000000000000000000000000"
+   }
+  },
+  {
+   "gap": 1e-14,
+   "s50": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118655770000000000000000000000000000000000"
+   },
+   "f64repr": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118655770000000000000000000000000000000000"
+   }
+  },
+  {
+   "gap": 3e-14,
+   "s50": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118657770000000000000000000000000000000000"
+   },
+   "f64repr": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118657770000000000000000000000000000000000"
+   }
+  },
+  {
+   "gap": 1e-13,
+   "s50": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118664752440084436210788641384117597477983"
+   },
+   "f64repr": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118664740000000000000000000000000000000000"
+   }
+  },
+  {
+   "gap": 1e-12,
+   "s50": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118754760000000000000000000000000000000000"
+   },
+   "f64repr": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678118754760000000000000000000000000000000000"
+   }
+  },
+  {
+   "gap": 1e-10,
+   "s50": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678128654752440084436574806877083461009560503"
+   },
+   "f64repr": {
+    "ok": true,
+    "reasons": {
+     "str": "ok",
+     "float": "ok"
+    },
+    "L": "2.70710678128654750000000000000000000000000000000000"
+   }
+  },
+  {
+   "gap": -1e-06,
+   "s50": {
+    "ok": false,
+    "reasons": {
+     "str": "infeasible: Squares 0 and 4 overlap (float check)",
+     "float": "infeasible: Squares 0 and 4 overlap (float check)"
+    },
+    "L": null
+   },
+   "f64repr": {
+    "ok": false,
+    "reasons": {
+     "str": "infeasible: Squares 0 and 4 overlap (float check)",
+     "float": "infeasible: Squares 0 and 4 overlap (float check)"
+    },
+    "L": null
+   }
+  }
+ ],
+ "trials": 150
+}

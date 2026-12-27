@@ -1,0 +1,6 @@
+50 / 462 score gain so far 0.0176 10s
+100 / 462 score gain so far 0.0399 71s
+150 / 462 score gain so far 0.0556 288s
+200 / 462 score gain so far 0.0616 738s
+/opt/homebrew/Caskroom/miniforge/base/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown: {'/mp-qnbo0ymw', '/mp-tn7kq8i8', '/mp-4v6ef65j', '/mp-kfqgeen4', '/mp-irp2aoo8', '/mp-gk5s9_8s'}
+  warnings.warn(

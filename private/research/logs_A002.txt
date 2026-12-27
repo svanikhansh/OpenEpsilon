@@ -1,0 +1,3 @@
+level 1: tried 1962, kept 54, wins so far 0, 7s
+level 2: tried 108, kept 83, wins so far 0, 10s
+done 0 wins
