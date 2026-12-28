@@ -325,7 +325,7 @@ def envelopes(X, nb, cuts):
 
 
 @njit(cache=True)
-def best_joins(RA, cA, nA, LA, LB, cB, nB, LbSide, need, Scap, out, nout):
+def best_joins(RA, cA, nA, LA, LB, cB, nB, LbSide, need, Scap, out, nout, cutsA, cutsB, win):
     """for every cut ca of A and cb of B: t = max(RA - LB) + GAP; count = cA + (nB - cB);
     side = max(max RA, t + LbSide, heights); keep the best nout plans (side, ca, cb, t) with count >= need"""
     nca = RA.shape[0]; ncb = LB.shape[0]; nb = RA.shape[1]
@@ -334,6 +334,8 @@ def best_joins(RA, cA, nA, LA, LB, cB, nB, LbSide, need, Scap, out, nout):
         for b in range(nb):
             if RA[i, b] > mx: mx = RA[i, b]
         for j in range(ncb):
+            if abs(cutsA[i] - cutsB[j]) > win:
+                continue
             cnt = cA[i] + nB - cB[j]
             if cnt < need or cA[i] == 0 or cB[j] == nB:
                 continue
@@ -354,7 +356,7 @@ def best_joins(RA, cA, nA, LA, LB, cB, nB, LbSide, need, Scap, out, nout):
     return out
 
 
-def cross_plans(n, own_dir, tol=0.0, lo_off=0.8, cut_step=0.5, nout=8, deadline=None):
+def cross_plans(n, own_dir, tol=0.0, lo_off=0.8, cut_step=0.5, nout=8, deadline=None, win=1.01):
     """[(side, a, ka, ca, b, kb, cb, t, count)]: left of dihedral_ka(own a) cut at ca joined to the right
     of dihedral_kb(own b) cut at cb, shifted by t, with count >= n and side < own(n) + tol"""
     Ln = own_L(own_dir, n)
@@ -389,7 +391,7 @@ def cross_plans(n, own_dir, tol=0.0, lo_off=0.8, cut_step=0.5, nout=8, deadline=
                 for kb in range(8):
                     QB, Lb, cutsB, _, LB, cB = get(b, kb)
                     o = np.full((nout, 5), np.inf)
-                    best_joins(RA, cA, max(La, Lb), La, LB, cB, len(QB), Lb, n, Scap, o, nout)
+                    best_joins(RA, cA, max(La, Lb), La, LB, cB, len(QB), Lb, n, Scap, o, nout, cutsA, cutsB, win)
                     for S, i, j, t, cnt in o:
                         if np.isfinite(S) and not (a == b and ka == kb and abs(cutsA[int(i)] - cutsB[int(j)]) < 1e-9):
                             plans_.append((float(S), a, ka, float(cutsA[int(i)]), b, kb, float(cutsB[int(j)]),
@@ -410,14 +412,14 @@ def cross_build(plan, env, n):
     return _normalize(X)
 
 
-def run(n, seconds, seed, own_dir, slab=True):
+def run(n, seconds, seed, own_dir, slab=False):
     """region transplants first (cheap scan, exact seams), then slab insertions if time is left.
     Candidates are compacted with compact_rot; a raw plan below own L(n) is returned uncompacted too."""
     t0 = time.time()
     rng = np.random.default_rng(seed)
     out = []
     pl, env = cross_plans(n, own_dir, tol=0.03 if seconds >= 20 else 0.0, nout=4,
-                          cut_step=0.5 if seed % 2 == 0 else 0.25, deadline=t0 + 0.4 * seconds)
+                          cut_step=0.5 if seed % 2 == 0 else 0.25, deadline=t0 + 0.6 * seconds)
     picks = pl[:3]
     rest = pl[3:20]
     if rest:
