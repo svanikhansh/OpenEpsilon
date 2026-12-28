@@ -54,10 +54,27 @@ def producer(a, sizes, end):
             if sr.tilted(X) >= 4:
                 srcs[m] = X
         S, tags = g.make_starts(n, srcs, sr.source(n + 1, P, bs) if n < 1000 else None, a.start_secs, seed)
-        if not S:
+        extra, ntag = [], ''
+        if a.kicks:                     # idea 1: soft-mode kicks of the current best packing of n itself
+            try:
+                from mech import soft_modes
+                K, _ = soft_modes.kicks(sr.source(n, P, bs), k=8, amps=(0.01, 0.03, 0.06))
+                extra += K; ntag += f' {len(K)} kicks'
+            except Exception as e:
+                ntag += f' kicks error {repr(e)[:60]}'
+        if a.curved_secs > 0:           # idea 2: bent-arm designs just above the current side
+            try:
+                from mech import curved_arm
+                Lb = min(sr.L_of(paths.OWN, n), sr.L_of(sr.SEEDED, n))
+                C = [X for X in curved_arm.designs_near(n, Lb + 0.02, a.curved_secs, seed, k=4) if len(X) == n]
+                extra += C; ntag += f' {len(C)} curved'
+            except Exception as e:
+                ntag += f' curved error {repr(e)[:60]}'
+        if not S and not extra:
             print(f'n={n}: no starts', flush=True); continue
-        X, L = g.cpu_baseline(S, n, a.cpu_secs)
-        msg = save(n, X, L, 'cpu_baseline', seed, bs)
+        X, L = g.cpu_baseline(S, n, a.cpu_secs) if S else (None, math.inf)
+        msg = save(n, X, L, 'cpu_baseline', seed, bs) + ntag
+        S = extra + S
         tmp = f'{QDIR}/.n{n:04d}.tmp.npz'
         np.savez(tmp, S=np.stack(S), seed=seed)
         os.replace(tmp, f'{QDIR}/n{n:04d}.npz')
@@ -87,7 +104,7 @@ def gpu(a, sizes, end):
         z = np.load(mine); S = list(z['S']); seed = int(z['seed'])
         t0 = time.time()
         try:
-            X, L, info = g.improve(n, S, a.gpu_secs, seed, B)
+            X, L, info = g.improve(n, S, a.gpu_secs, seed, B, tau_max=a.tau)
             msg = save(n, X, L, 'gpu_seeded', seed, bs) + f' {info}'
         except Exception as e:
             msg = f'gpu error {repr(e)[:120]}'
@@ -102,6 +119,9 @@ if __name__ == '__main__':
     ap.add_argument('--id', type=int, default=0); ap.add_argument('--of', type=int, default=2)
     ap.add_argument('--start-secs', type=float, default=30); ap.add_argument('--cpu-secs', type=float, default=40)
     ap.add_argument('--gpu-secs', type=float, default=100); ap.add_argument('--backlog', type=int, default=6)
+    ap.add_argument('--kicks', action='store_true', help='add soft-mode kicks of the current packing (mech/soft_modes)')
+    ap.add_argument('--curved-secs', type=float, default=0, help='seconds for bent-arm designs (mech/curved_arm)')
+    ap.add_argument('--tau', type=float, default=0.08, help='GPU re-softening strength')
     a = ap.parse_args()
     import warnings; warnings.filterwarnings('ignore')
     os.makedirs(QDIR, exist_ok=True); os.makedirs(sr.SEEDED, exist_ok=True)
