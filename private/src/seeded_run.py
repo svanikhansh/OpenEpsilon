@@ -51,6 +51,11 @@ def source(m, P, bank_state):
     return load(best[1])
 
 
+def tilted(X):
+    t = np.mod(np.asarray(X)[:, 2] + math.pi / 4, math.pi / 2) - math.pi / 4
+    return int((np.abs(t) > 1e-3).sum())
+
+
 def job(a):
     n, secs, seed = a
     import warnings; warnings.filterwarnings('ignore')
@@ -62,15 +67,20 @@ def job(a):
     ref = min(L_of(paths.OWN, n), L_of(SEEDED, n))
     out = []
     hi = min(1000, n + int(2 * math.sqrt(n)) + 8)
-    try:
-        X, L = layer_surgery.improve(n, {m: source(m, P, bs) for m in range(n + 1, hi + 1)}, 0.55 * secs, seed)
-        if X is not None:
-            out.append(('layer_surgery', X, L))
-    except Exception as e:
-        out.append(('layer_surgery', None, repr(e)[:80]))
+    # layer surgery needs tilted rows: a plain grid source can only give a whole-number side
+    srcs = {m: source(m, P, bs) for m in range(n + 1, hi + 1)}
+    srcs = {m: X for m, X in srcs.items() if tilted(X) >= 4}
+    share = 0.55 if srcs else 0.0
+    if srcs:
+        try:
+            X, L = layer_surgery.improve(n, srcs, share * secs, seed)
+            if X is not None:
+                out.append(('layer_surgery', X, L))
+        except Exception as e:
+            out.append(('layer_surgery', None, repr(e)[:80]))
     if n < 1000:
         try:
-            X, L, _ = delete_hop.improve(source(n + 1, P, bs), 0.45 * secs, seed)
+            X, L, _ = delete_hop.improve(source(n + 1, P, bs), (1 - share) * secs, seed)
             if X is not None:
                 out.append(('delete_hop', X, L))
         except Exception as e:
