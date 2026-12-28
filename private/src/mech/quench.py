@@ -48,6 +48,26 @@ from pack.relax import repair
 from pack.tighten import contact_loads
 
 SQ2 = math.sqrt(2.0)
+
+
+def _guard_highs(limit=8.0):
+    """A warm-started HiGHS solve inside compact_rot occasionally never returns (seen at n ~ 300). We cannot
+    edit pack/compact.py, so in this process every highspy.Highs gets a time limit: a timed-out solve is
+    reported as not optimal and compact_rot shrinks its trust region instead of hanging."""
+    import highspy
+    if getattr(highspy, '_quench_guard', False):
+        return
+    base = highspy.Highs
+
+    class _Timed(base):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.setOptionValue('time_limit', float(limit))
+
+    highspy.Highs = _Timed
+    highspy._quench_guard = True
+
+
 CA = np.array([0.5, -0.5, -0.5, 0.5])
 CB = np.array([0.5, 0.5, -0.5, -0.5])
 
@@ -372,7 +392,7 @@ def chain(X0, seconds, rng, log=None):
     X = X0.copy(); L = side(X)
     w = _loads(X); n = len(X); tl = _qtime(n)
     t0 = time.time(); it = 0; wins = 0
-    while time.time() - t0 < seconds - 2 * tl:
+    while time.time() - t0 < seconds - 3 * tl:
         it += 1
         Z, Lz, kind = trial(X, w, rng, tl, L)
         if Z is not None and Lz < L - 1e-12:
@@ -384,6 +404,7 @@ def chain(X0, seconds, rng, log=None):
 
 def run(n: int, seconds: float, seed: int, own_dir: str, log=None, return_stats=False):
     warnings.filterwarnings('ignore')
+    _guard_highs()
     t_start = time.time()
     rng = np.random.default_rng(seed)
     seeds = []
