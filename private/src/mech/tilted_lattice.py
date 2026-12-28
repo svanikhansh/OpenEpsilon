@@ -166,7 +166,7 @@ def design(n, S_hi, S_lo, seconds, rng, steps=6, iters=4000):
     return ok
 
 
-def run(n, seconds, seed, own_dir):
+def run_design(n, seconds, seed, own_dir):
     rng = np.random.default_rng(seed)
     t0 = time.time()
     L_own = own_side(n, own_dir)
@@ -190,3 +190,52 @@ def run(n, seconds, seed, own_dir):
     if c > n:
         out.append((c, P))     # the raw design is also a candidate for its own count
     return out
+
+
+def _load(m, own_dir):
+    import pandas as pd
+    p = f'{own_dir}/n{m:04d}.csv'
+    if not os.path.exists(p):
+        return None
+    d = pd.read_csv(p)
+    return d[['x', 'y', 'angle']].to_numpy(float)
+
+
+def refill_chain(X, L, seconds, rng, rmin=2.0, rmax=3.5):
+    """random windows, keep every refill that gains; returns list of (count, X) improvements"""
+    from mech import lattice_refill as lr
+    t0 = time.time(); out = []
+    while time.time() - t0 < seconds:
+        if rng.random() < 0.5:
+            cx, cy = rng.uniform(0, L, 2)
+        else:   # hole-biased: the sample point farthest from every centre among a few
+            P = rng.uniform(0, L, (64, 2))
+            from scipy.spatial import cKDTree
+            d, _ = cKDTree(X[:, :2]).query(P)
+            cx, cy = P[int(np.argmax(d))]
+        Y, g = lr.refill(X, L, cx, cy, rng.uniform(rmin, rmax), time_limit=3.0)
+        if g > 0:
+            X = Y; out.append((len(X), X.copy()))
+    return out
+
+
+def run(n, seconds, seed, own_dir):
+    """window refill of our packings of n-1, n-2, n-3 (sides below ours for n) with their own lattices"""
+    from mech import lattice_refill as lr
+    rng = np.random.default_rng(seed)
+    L_n = own_side(n, own_dir)
+    src = [m for m in (n - 1, n - 2, n - 3) if m >= 2 and own_side(m, own_dir) < L_n - 1e-9]
+    if not src:
+        return []
+    cands = []
+    for k, m in enumerate(src):
+        X = _load(m, own_dir)
+        if X is None or len(X) != m:
+            continue
+        X, L = lr.normalise(X)
+        share = seconds * (0.5 if k == 0 else 0.25)
+        for c, Y in refill_chain(X, L, share, rng):
+            if own_side(c, own_dir) > L + 1e-9:
+                cands.append((c, Y))
+    # also n itself (gains there give n + 1, n + 2 at our side of n)
+    return cands
