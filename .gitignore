@@ -2,7 +2,8 @@
 /public/
 /submissions/
 # local tool state
-/.claude/
+/.claude/*
+!/.claude/settings.json
 /.kaggle-skill/
 .DS_Store
 __pycache__/

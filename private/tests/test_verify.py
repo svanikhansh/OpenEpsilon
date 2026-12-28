@@ -190,6 +190,8 @@ def test_store_replaces_corrupted_existing(tmp_path):
 
 def test_verify_submission_on_sample_subset():
     sample = paths.SAMPLE
+    if not os.path.exists(sample):
+        pytest.skip('competition sample not present (cloud clone has no public/)')
     r = verify.verify_submission(sample, cores=2, ns=range(1, 21))
     expect = math.fsum(math.ceil(math.sqrt(n)) / math.sqrt(n) - 1 for n in range(1, 21))
     assert r.error is None and not r.failures
