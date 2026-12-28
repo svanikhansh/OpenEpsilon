@@ -16,3 +16,4 @@ __pycache__/
 /private/notebook/kit/
 /private/notebook/kernel_*/
 /private/site/.vercel/
+/private/cloud/.merged_*
