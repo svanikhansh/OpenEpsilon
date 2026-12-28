@@ -48,9 +48,12 @@ from numba import njit
 from pack.soft import energy
 
 Q = math.pi / 2
-# op codes: 0 id, 1 rot180, 2 diag mirror, 3 rot90, 4 rot270, 5 axis mirror (x -> -x)
-GROUPS = {'c2': (1,), 'd': (2,), 'c4': (3, 1, 4), 'm': (5,)}
-FIX_CENTRE, FIX_DIAG, FIX_AXIS = 1, 2, 3
+# op codes: 0 id, 1 rot180, 2 diag mirror, 3 rot90, 4 rot270, 5 axis mirror (x -> -x),
+# 6 anti-diagonal mirror, 7 axis mirror (y -> -y)
+GROUPS = {'c2': (1,), 'd': (2,), 'c4': (3, 1, 4), 'm': (5,), 'dd': (2, 6, 1), 'mm': (5, 7, 1)}
+# fixed-square types: centre with free angle (C2, C4), on the diagonal, on the axis x = 0, centre with
+# angle 0 / 45 degrees (D2 groups), on the anti-diagonal, on the axis y = 0
+FIX_CENTRE, FIX_DIAG, FIX_AXIS, FIX_CENTRE_T, FIX_ANTI, FIX_AXISY = 1, 2, 3, 4, 5, 6
 
 
 @njit(cache=True)
@@ -65,7 +68,11 @@ def _apply(o, x, y, t):
         return -y, x, t
     if o == 4:
         return y, -x, t
-    return -x, y, -t
+    if o == 5:
+        return -x, y, -t
+    if o == 6:
+        return -y, -x, -t
+    return x, -y, -t
 
 
 @njit(cache=True)
@@ -80,6 +87,12 @@ def _project(P, src, op, fix, tfix):
                 s = 0.5 * (P[i, 0] + P[i, 1]); P[i, 0] = s; P[i, 1] = s; P[i, 2] = tfix[i]
             elif f == FIX_AXIS:
                 P[i, 0] = 0.0; P[i, 2] = tfix[i]
+            elif f == FIX_CENTRE_T:
+                P[i, 0] = 0.0; P[i, 1] = 0.0; P[i, 2] = tfix[i]
+            elif f == FIX_ANTI:
+                s = 0.5 * (P[i, 0] - P[i, 1]); P[i, 0] = s; P[i, 1] = -s; P[i, 2] = tfix[i]
+            elif f == FIX_AXISY:
+                P[i, 1] = 0.0; P[i, 2] = tfix[i]
     for i in range(n):
         r = src[i]
         if r != i:
@@ -118,6 +131,12 @@ def sym_run(P0, L0, src, op, fix, tfix, tau0, nC, nM, nS, mu, nz, seed, lr, mom)
                 s = 0.5 * (gx + gy); gx = s; gy = s; gt = 0.0
             elif f == FIX_AXIS:
                 gx = 0.0; gt = 0.0
+            elif f == FIX_CENTRE_T:
+                gx = 0.0; gy = 0.0; gt = 0.0
+            elif f == FIX_ANTI:
+                s = 0.5 * (gx - gy); gx = s; gy = -s; gt = 0.0
+            elif f == FIX_AXISY:
+                gy = 0.0; gt = 0.0
             gg = (gx, gy, gt)
             for c in range(3):
                 Vel[i, c] = mom * Vel[i, c] - lr * gg[c]
@@ -145,6 +164,28 @@ def orbit_struct(n, group, nfix, rng):
     k = len(ops) + 1
     src = np.arange(n, dtype=np.int64); op = np.zeros(n, np.int64)
     fix = np.zeros(n, np.int64); tfix = np.zeros(n)
+    if group in ('dd', 'mm'):
+        # n = c + 2 (a + b) + 4 k: c centre square, a / b two-square orbits on the two mirror lines
+        c = n % 2
+        r = (n - c) // 2                      # a + b + 2 k
+        ab = [v for v in range(r % 2, min(r, int(math.sqrt(n))) + 1, 2)]
+        if not ab:
+            return None
+        ab = int(rng.choice(ab[:max(1, len(ab))]))
+        a = int(rng.integers(ab + 1)); b = ab - a
+        f1, f2 = (FIX_DIAG, FIX_ANTI) if group == 'dd' else (FIX_AXIS, FIX_AXISY)
+        i = 0
+        if c:
+            fix[0] = FIX_CENTRE_T; tfix[0] = 0.0 if rng.random() < 0.6 else math.pi / 4; i = 1
+        for cnt, f in ((a, f1), (b, f2)):
+            for _ in range(cnt):
+                fix[i] = f; tfix[i] = 0.0 if rng.random() < 0.6 else math.pi / 4
+                src[i + 1] = i; op[i + 1] = 1; i += 2
+        while i < n:
+            for q, o in enumerate(ops):
+                src[i + 1 + q] = i; op[i + 1 + q] = o
+            i += 4
+        return src, op, fix, tfix
     if group in ('c2', 'c4'):
         nfix = n % k
         if nfix > 1:
@@ -273,11 +314,13 @@ def _groups_for(n):
     g = ['c2', 'd', 'm']
     if n % 4 in (0, 1):
         g.append('c4')
+    if n >= 60:
+        g += ['dd', 'mm']
     return g
 
 
 def _nfix_choices(n, group, rng):
-    if group in ('c2', 'c4'):
+    if group in ('c2', 'c4', 'dd', 'mm'):
         return 0
     k = int(math.sqrt(n))
     c = [f for f in range(n % 2, k + 1, 2)]

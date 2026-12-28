@@ -11,7 +11,7 @@ from mech import symmetric_search as S
 
 def check_symmetry():
     rng = np.random.default_rng(1)
-    for g, n in (('c2', 13), ('d', 14), ('m', 15), ('c4', 13)):
+    for g, n in (('c2', 13), ('d', 14), ('m', 15), ('c4', 13), ('dd', 21), ('mm', 22)):
         st = S.cold_start(n, g, S._nfix_choices(n, g, rng), rng)
         assert st is not None, g
         P0, L0, (src, op, fix, tfix) = st
@@ -20,6 +20,10 @@ def check_symmetry():
             if src[i] != i:
                 x, y, t = S._apply(op[i], *P[src[i]])
                 assert abs(x - P[i, 0]) < 1e-12 and abs(y - P[i, 1]) < 1e-12 and abs(t - P[i, 2]) < 1e-12, (g, i)
+        for o in S.GROUPS[g]:                  # the pose set is closed under every group element
+            I = np.array([S._apply(o, *p) for p in P])
+            d = np.hypot(I[:, None, 0] - P[None, :, 0], I[:, None, 1] - P[None, :, 1]).min(1).max()
+            assert d < 1e-9, (g, o, d)
         X, Lr = S._legal(P)
         from pack.geom import min_sep
         assert min_sep(X)[0] >= 0, g
