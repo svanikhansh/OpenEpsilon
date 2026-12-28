@@ -117,44 +117,99 @@ def tilted_cells(S, t, a, b, s, bands, z0, z1, mode):  # mode 2: as 1, but also 
 
 
 @njit(cache=True)
-def upright_cells(S, bands, offs):
+def _side_ok(x, y, S, bands, r):
+    mid = 0.5 * S
+    for kk in range(bands.shape[0]):
+        nx = math.cos(bands[kk, 0]); ny = math.sin(bands[kk, 0])
+        hq = 0.5 * (abs(nx) + abs(ny))
+        q = nx * (x - mid) + ny * (y - mid) - bands[kk, 1]
+        if (r >> kk) & 1:
+            if q - hq < -EPS:
+                return False
+        else:
+            if q + hq > EPS:
+                return False
+    return True
+
+
+@njit(cache=True)
+def upright_cells(S, bands, offs, umode):
     """Region of a cell = sign vector against the band centre lines; a cell is kept only if it lies wholly on one
-    side of every line (so cells of different regions are separated by a line) and wholly in the box; region r uses
-    the grid offset offs[r]."""
+    side of every line (so cells of different regions are separated by a line) and wholly in the box.
+    umode 0: region r is a grid with offset offs[r] = (ox, oy).
+    umode 1: rows y = oy + j + 1/2; each row's feasible x-interval in its region is filled from xlo + z*slack
+             (z = offs[r, 0] / frac S in [0, 1]), so rows can hug the band line instead of the wall.
+    umode 2: the same with columns (x = ox + i + 1/2, z from offs[r, 1])."""
     mid = 0.5 * S
     k = int(math.floor(S + 1e-12))
+    fr = S - k
     K = bands.shape[0]
     R = 1 << K
-    out = np.empty((R * (k + 1) * (k + 1) + 4, 2)); m = 0
+    out = np.empty((R * (k + 2) * (k + 2) + 4, 2)); m = 0
     for r in range(R):
-        ox = offs[r, 0]; oy = offs[r, 1]
-        for i in range(k):
-            x = ox + i + 0.5
-            if x + 0.5 > S + EPS:
-                break
-            for j in range(k):
-                y = oy + j + 0.5
-                if y + 0.5 > S + EPS:
+        if umode == 0:
+            ox = offs[r, 0]; oy = offs[r, 1]
+            for i in range(k):
+                x = ox + i + 0.5
+                if x + 0.5 > S + EPS:
                     break
-                ok = True
-                for kk in range(K):
-                    nx = math.cos(bands[kk, 0]); ny = math.sin(bands[kk, 0])
-                    hq = 0.5 * (abs(nx) + abs(ny))
-                    q = nx * (x - mid) + ny * (y - mid) - bands[kk, 1]
-                    if (r >> kk) & 1:
-                        if q - hq < -EPS:
-                            ok = False
+                for j in range(k):
+                    y = oy + j + 0.5
+                    if y + 0.5 > S + EPS:
+                        break
+                    if _side_ok(x, y, S, bands, r):
+                        out[m, 0] = x; out[m, 1] = y; m += 1
+            continue
+        z = offs[r, 0] / fr if umode == 1 else offs[r, 1] / fr
+        if not fr > 1e-12:
+            z = 0.0
+        o = offs[r, 1] if umode == 1 else offs[r, 0]
+        for j in range(k):
+            w = o + j + 0.5                       # the fixed coordinate (y for rows, x for columns)
+            if w + 0.5 > S + EPS:
+                break
+            lo = 0.5; hi = S - 0.5                # the free coordinate's feasible interval for centres
+            for kk in range(K):
+                nx = math.cos(bands[kk, 0]); ny = math.sin(bands[kk, 0])
+                hq = 0.5 * (abs(nx) + abs(ny))
+                g = nx if umode == 1 else ny      # coefficient of the free coordinate
+                f = (ny * (w - mid) if umode == 1 else nx * (w - mid)) - g * mid - bands[kk, 1]
+                # need g*v + f >= hq (side 1) or g*v + f <= -hq (side 0)
+                if (r >> kk) & 1:
+                    if abs(g) < 1e-12:
+                        if f < hq - EPS:
+                            hi = -1.0
+                    elif g > 0:
+                        lo = max(lo, (hq - f) / g)
                     else:
-                        if q + hq > EPS:
-                            ok = False
-                if ok:
+                        hi = min(hi, (hq - f) / g)
+                else:
+                    if abs(g) < 1e-12:
+                        if f > -hq + EPS:
+                            hi = -1.0
+                    elif g > 0:
+                        hi = min(hi, (-hq - f) / g)
+                    else:
+                        lo = max(lo, (-hq - f) / g)
+            if hi < lo - EPS:
+                continue
+            Lr = hi - lo
+            nc = int(math.floor(Lr + 1e-9)) + 1
+            v0 = lo + z * max(0.0, Lr - (nc - 1))
+            for i in range(nc):
+                v = v0 + i
+                x = v if umode == 1 else w
+                y = w if umode == 1 else v
+                if x - 0.5 < -EPS or x + 0.5 > S + EPS or y - 0.5 < -EPS or y + 0.5 > S + EPS:
+                    continue
+                if _side_ok(x, y, S, bands, r):
                     out[m, 0] = x; out[m, 1] = y; m += 1
     return out[:m]
 
 
 # ---------------------------------------------------------------- parameters
-# p = [t, a, b, s, z0, z1, mode, (phi_k, c_k, w_k) * K, (ox_r, oy_r) * 2^K]   (offsets as fractions of frac S)
-NP = 7
+# p = [t, a, b, s, z0, z1, mode, umode, (phi_k, c_k, w_k) * K, (ox_r, oy_r) * 2^K]   (offsets as fractions of frac S)
+NP = 8
 
 
 def dim(K):
@@ -162,29 +217,158 @@ def dim(K):
 
 
 def decode(S, p, K):
-    p = np.asarray(p, float)
+    p = np.nan_to_num(np.asarray(p, float), nan=0.0, posinf=0.0, neginf=0.0)
+    p = np.clip(p, -4 * S - 10, 4 * S + 10)
     t = float(np.clip(p[0], 0.02, math.pi / 4))
     a, b = p[1] % 1.0, p[2] % 1.0
     s = float(np.clip(p[3], -2.0, 2.0))
     z0, z1 = float(p[4]), float(p[5]); mode = 0 if p[6] < 0 else (1 if p[6] < 1 else 2)
+    umode = 0 if p[7] < 0 else (1 if p[7] < 1 else 2)
     bands = np.zeros((K, 4))
     bands[:, :3] = p[NP:NP + 3 * K].reshape(K, 3)
     bands[:, 2] = np.abs(bands[:, 2])
     fr = S - math.floor(S + 1e-12)
     offs = np.clip(p[NP + 3 * K:].reshape(1 << K, 2), 0.0, 1.0) * fr
-    return t, a, b, s, z0, z1, mode, bands, offs
+    return t, a, b, s, z0, z1, mode, umode, bands, offs
 
 
 def count(S, p, K, want=False):
-    t, a, b, s, z0, z1, mode, bands, offs = decode(S, p, K)
+    t, a, b, s, z0, z1, mode, umode, bands, offs = decode(S, p, K)
     T = tilted_cells(S, t, a, b, s, bands, z0, z1, mode)
-    A = upright_cells(S, bands, offs)
+    A = upright_cells(S, bands, offs, umode)
     if not want:
         return mis(T, A, t, S)
     tot, kT, kA = mis(T, A, t, S, True)
     X = np.zeros((tot, 3)); nt = int(kT.sum())
     X[:nt, :2] = T[kT]; X[:nt, 2] = t; X[nt:, :2] = A[kA]
     return tot, X
+
+
+# ---------------------------------------------------------------- two lattices (G = 2)
+# The two-family records (e.g. n = 602, 652, 704, 759: ~16 and ~18.5 degrees) motivated this variant.
+# Lattice g (g = 0, 1) has its own angle, offsets and column alignment and lives in band g; a separator line keeps
+# lattice 0 wholly on its negative side and lattice 1 wholly on its positive side, so tilted cells of different
+# lattices never overlap. Uprights use the regions of the two band centre lines. The conflict graph is still
+# bipartite (tilted of either lattice vs upright) and the count exact.
+# p2 = [lat0 (t, a, b, s, z0, z1, mode), lat1 (7), band0 (phi, c, w), band1 (3), sep (phi, c), umode, offs (4 x 2)]
+D2 = 7 + 7 + 3 + 3 + 2 + 1 + 8
+
+
+@njit(cache=True)
+def _sep_filter(T, t, S, sphi, sc, sign):
+    mid = 0.5 * S
+    nx = math.cos(sphi); ny = math.sin(sphi)
+    hq = 0.5 * (abs(math.cos(t - sphi)) + abs(math.sin(t - sphi)))
+    keep = np.zeros(T.shape[0], dtype=np.bool_)
+    for i in range(T.shape[0]):
+        q = nx * (T[i, 0] - mid) + ny * (T[i, 1] - mid) - sc
+        keep[i] = (q - hq >= -EPS) if sign > 0 else (q + hq <= EPS)
+    return keep
+
+
+def _lat(S, q):
+    t = float(np.clip(q[0], 0.02, math.pi / 4))
+    mode = 0 if q[6] < 0 else (1 if q[6] < 1 else 2)
+    return t, q[1] % 1.0, q[2] % 1.0, float(np.clip(q[3], -2.0, 2.0)), float(q[4]), float(q[5]), mode
+
+
+def cells2(S, p):
+    p = np.nan_to_num(np.asarray(p, float), nan=0.0, posinf=0.0, neginf=0.0)
+    p = np.clip(p, -4 * S - 10, 4 * S + 10)
+    bands = np.zeros((2, 4)); bands[:, :3] = p[14:20].reshape(2, 3); bands[:, 2] = np.abs(bands[:, 2])
+    sphi, sc = p[20], p[21]
+    umode = 0 if p[22] < 0 else (1 if p[22] < 1 else 2)
+    fr = S - math.floor(S + 1e-12)
+    offs = np.clip(p[23:31].reshape(4, 2), 0.0, 1.0) * fr
+    Ts, ts = [], []
+    for g in range(2):
+        t, a, b, s, z0, z1, mode = _lat(S, p[7 * g:7 * g + 7])
+        T = tilted_cells(S, t, a, b, s, bands[g:g + 1], z0, z1, mode)
+        T = T[_sep_filter(T, t, S, sphi, sc, 1 if g else -1)]
+        Ts.append(T); ts.append(t)
+    A = upright_cells(S, bands, offs, umode)
+    return Ts, ts, A
+
+
+def mis_multi(Ts, ts, A, S, want_set=False):
+    """exact MIS of (union of tilted families, each internally overlap-free and mutually disjoint) vs uprights"""
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import maximum_bipartite_matching
+    from pack.bimis import conflicts
+    EI, EJ, base = [], [], 0
+    for T, t in zip(Ts, ts):
+        ei, ej = conflicts(T, A, t, S)
+        EI.append(ei + base); EJ.append(ej); base += len(T)
+    nT, nA = base, len(A)
+    ei = np.concatenate(EI) if EI else np.zeros(0, np.int64); ej = np.concatenate(EJ) if EJ else np.zeros(0, np.int64)
+    if ei.size == 0:
+        return (nT + nA, np.ones(nT, bool), np.ones(nA, bool)) if want_set else nT + nA
+    G = csr_matrix((np.ones(ei.size, dtype=np.int8), (ei, ej)), shape=(nT, nA))
+    match = maximum_bipartite_matching(G, perm_type='column')
+    total = nT + nA - int((match >= 0).sum())
+    if not want_set:
+        return total
+    matchA = -np.ones(nA, dtype=np.int64)
+    for i, j in enumerate(match):
+        if j >= 0:
+            matchA[j] = i
+    visT = np.zeros(nT, bool); visA = np.zeros(nA, bool)
+    stack = [i for i in range(nT) if match[i] < 0]
+    visT[stack] = True
+    while stack:
+        i = stack.pop()
+        for j in G.indices[G.indptr[i]:G.indptr[i + 1]]:
+            if not visA[j]:
+                visA[j] = True
+                i2 = matchA[j]
+                if i2 >= 0 and not visT[i2]:
+                    visT[i2] = True; stack.append(i2)
+    return total, visT, ~visA
+
+
+def count2(S, p, want=False):
+    Ts, ts, A = cells2(S, p)
+    if not want:
+        return mis_multi(Ts, ts, A, S)
+    tot, kT, kA = mis_multi(Ts, ts, A, S, True)
+    X = np.zeros((tot, 3)); r = 0; base = 0
+    for T, t in zip(Ts, ts):
+        k = kT[base:base + len(T)]; base += len(T)
+        X[r:r + k.sum(), :2] = T[k]; X[r:r + k.sum(), 2] = t; r += k.sum()
+    X[r:, :2] = A[kA]
+    return tot, X
+
+
+def init_vec2(S, t0, t1, rng):
+    lat = lambda t: [t, rng.random(), rng.random(), rng.choice([0.0, -math.tan(t)]), rng.choice([0.0, 1.0, 0.5]), 0.0,
+                     rng.choice([-0.5, 0.5, 1.5])]
+    phis = [rng.choice([0.0, math.pi / 2, math.pi / 4, -math.pi / 4]) for _ in range(2)]
+    bands = []
+    for g, phi in enumerate(phis):
+        span = S * (abs(math.cos(phi)) + abs(math.sin(phi))) / 2
+        w = rng.uniform(2, 0.5 * S)
+        c = (1 if g else -1) * rng.uniform(0, 1) * (span - w / 2)
+        bands += [phi, c, w]
+    sphi = rng.choice(phis); sc = 0.0
+    return np.array(lat(t0) + lat(t1) + bands + [sphi, sc, rng.choice([-0.5, 0.5, 1.5])] + list(rng.random(8)))
+
+
+def sig_vec2(scale=1.0):
+    lat = [0.02, 0.3, 0.3, 0.1, 0.2, 0.2, 0.3]
+    return scale * np.array(lat + lat + [0.05, 1.0, 1.0] * 2 + [0.05, 1.0, 0.3] + [0.3] * 8)
+
+
+def optimize2_at(S, t0, t1, rng, evals, deadline, restarts=3):
+    x0 = init_vec2(S, t0, t1, rng)
+    f = lambda x: -count2(S, x)
+    best = (math.inf, x0)
+    for r in range(restarts):
+        bf, bx = cmaes(f, x0 if r == 0 else best[1], sig_vec2(1.0 if r == 0 else 0.5), evals, rng, deadline=deadline)
+        if bf <= best[0]:
+            best = (bf, bx)
+        if deadline and time.time() > deadline:
+            break
+    return -best[0], best[1]
 
 
 # ---------------------------------------------------------------- CMA-ES (own, textbook)
@@ -220,6 +404,8 @@ def cmaes(f, x0, sig0, budget, rng, lam=None, deadline=None):
         sig *= math.exp((cs_ / damps) * (np.linalg.norm(ps) / chiN - 1))
         sig = min(sig, 3.0)
         C = np.triu(C) + np.triu(C, 1).T
+        if not (np.all(np.isfinite(C)) and np.all(np.isfinite(m)) and math.isfinite(sig)):
+            break
         ev_, B = np.linalg.eigh(C); Dv = np.sqrt(np.maximum(ev_, 1e-20))
         g += 1
         if sig * Dv.max() < 1e-7:
@@ -309,7 +495,7 @@ def starts(n, rng, S=None):
 
 def init_vec(S, t, phis, rng):
     p = [t, rng.random(), rng.random(), rng.choice([0.0, -math.tan(t), rng.uniform(-0.5, 0.5)]),
-         rng.choice([0.0, 1.0, 0.5]), 0.0, rng.choice([-0.5, 0.5, 1.5])]
+         rng.choice([0.0, 1.0, 0.5]), 0.0, rng.choice([-0.5, 0.5, 1.5]), rng.choice([-0.5, 0.5, 1.5])]
     for phi in phis:
         span = S * (abs(math.cos(phi)) + abs(math.sin(phi))) / 2
         w = rng.uniform(2, 0.5 * S)
@@ -323,7 +509,7 @@ def init_vec(S, t, phis, rng):
 
 
 def sig_vec(S, K, scale=1.0):
-    return scale * np.array([0.03, 0.3, 0.3, 0.1, 0.2, 0.2, 0.3] + [0.05, 1.0, 1.0] * K + [0.3, 0.3] * (1 << K))
+    return scale * np.array([0.03, 0.3, 0.3, 0.1, 0.2, 0.2, 0.3, 0.3] + [0.05, 1.0, 1.0] * K + [0.3, 0.3] * (1 << K))
 
 
 def optimize_at(S, n, t, phis, rng, evals, deadline, restarts=3):
@@ -366,7 +552,16 @@ def search(n, seconds, seed, own_dir, verbose=False, margin=0.003):
     ts, phis = starts(n, rng, S)
     found = []
     it = 0
+    fam = [_fold_angle(a) for a, _ in record_families(n)[0][:2]]
     while time.time() < deadline:
+        if len(fam) == 2 and rng.random() < 0.35:            # two record angle families, one lattice each
+            c, x = optimize2_at(S, fam[0] + rng.normal(0, 0.005), fam[1] + rng.normal(0, 0.005), rng, 2000, deadline)
+            if verbose:
+                print(f'  n={n} S={S:.4f} G=2: count {c}', flush=True)
+            if c >= n:
+                found.append((S, c, -2, x))
+                S = max(lo, 0.5 * (S + lo) if S - lo > 0.004 else S - 0.001)
+            continue
         K = 1 if rng.random() < 0.4 else 2
         t = ts[it % len(ts)] + rng.normal(0, 0.01)
         ph = [phis[(2 * it + k) % len(phis)] for k in range(K)]
@@ -390,7 +585,7 @@ def run(n, seconds, seed, own_dir):
     found = search(n, 0.5 * seconds, seed, own_dir)
     out = []
     for S, c, K, x in found[:2]:
-        tot, X = count(S, x, K, want=True)
+        tot, X = count2(S, x, want=True) if K == -2 else count(S, x, K, want=True)
         X = trim(X, n, rng)
         left = seconds - (time.time() - t0)
         Xc = X

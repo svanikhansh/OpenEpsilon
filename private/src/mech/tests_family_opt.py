@@ -9,7 +9,7 @@ from pack.compact import true_min_slack, side
 def test_counts_are_overlap_free():
     rng = np.random.default_rng(0)
     for K in (1, 2):
-        for _ in range(15):
+        for _ in range(30):
             S = rng.uniform(12.3, 12.99)
             x = F.init_vec(S, rng.uniform(0.05, 0.7), list(rng.choice([0.0, math.pi / 4, -math.pi / 4, 1.1], K)), rng)
             assert len(x) == F.dim(K)
@@ -20,10 +20,21 @@ def test_counts_are_overlap_free():
             assert true_min_slack(X) >= -1e-9
 
 
+def test_two_lattices_overlap_free():
+    rng = np.random.default_rng(1)
+    for _ in range(30):
+        S = rng.uniform(12.3, 12.99)
+        x = F.init_vec2(S, rng.uniform(0.05, 0.7), rng.uniform(0.05, 0.7), rng)
+        assert len(x) == F.D2
+        c, X = F.count2(S, x, want=True)
+        assert c == F.count2(S, x) == len(X) > 0
+        assert side(X) <= S + 1e-9 and true_min_slack(X) >= -1e-9
+
+
 def test_full_box_small_angle_beats_grid():
     S = 24.967
     t = F.ks_angle(S, 25)
-    p = np.array([t + 0.003, 0.5, 0, 0, 0, 0, 0.5, 0.0, 0.0, 100.0, 0, 0, 0, 0])
+    p = np.array([t + 0.003, 0.5, 0, 0, 0, 0, 0.5, -0.5, 0.0, 0.0, 100.0, 0, 0, 0, 0])
     assert F.count(S, p, 1) > 576
 
 
@@ -39,5 +50,5 @@ def test_run_returns_candidates():
 
 if __name__ == '__main__':
     t = time.time()
-    test_counts_are_overlap_free(); test_full_box_small_angle_beats_grid(); test_run_returns_candidates()
+    test_counts_are_overlap_free(); test_two_lattices_overlap_free(); test_full_box_small_angle_beats_grid(); test_run_returns_candidates()
     print('ok', round(time.time() - t, 1), 's')
