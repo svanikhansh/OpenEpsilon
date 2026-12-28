@@ -42,6 +42,61 @@ def candidates(D, k, rng):
     return out[:k]
 
 
+def _bound_all(M, lam, pending):
+    """Lagrangian lower bound on the deletion LP value of every pending square, from multipliers lam >= 0.
+    D(lam) = -lam.b - sum bnd |c + A'lam| (variables in [-bnd, bnd]); deleting k zeroes lam on k's rows."""
+    r = M.c + M.A.T @ lam
+    D0 = -float(lam @ M.b) - float((M.bnd * np.abs(r)).sum())
+    out = {}
+    AT = M.A.T.tocsr() if not hasattr(M, '_AT') else M._AT
+    M._AT = AT
+    for k in pending:
+        rows = M.inc[k].indices
+        lk = lam[rows]
+        if not lk.any():
+            out[k] = D0; continue
+        sub = M.A[rows]                                   # rows touching k
+        d = sub.T @ lk                                     # change of r when those multipliers drop
+        cols = np.nonzero(d)[0]
+        out[k] = D0 + float(lk @ M.b[rows]) - float((M.bnd[cols] * (np.abs(r[cols] - d[cols]) - np.abs(r[cols]))).sum())
+    return out
+
+
+def lp_screen(D, target_gain, budget=200, r=0.08, rt=0.02, log=None):
+    """Exact screen of single deletions on the first-order LP (our compact_rot rows, centre moves <= r,
+    angle moves <= rt). Returns [(predicted dL, k)] for every square whose deletion LP reaches dL < -target_gain,
+    and the number of LPs solved. A square is skipped without an LP when a dual bound proves it cannot.
+    Idea credit: jalenshi's 'Which square to remove?' notebook (dual weights that survive deletion); our code."""
+    from scipy.optimize import linprog
+    M = Model(D, r=r, rt=rt)
+    if not M.ok:
+        return [], 0
+    tau = target_gain
+    pending = set(range(len(D)))
+    lam = M.y.copy(); nlp = 1
+    hits = []
+    while pending and nlp < budget:
+        bd = _bound_all(M, lam, pending)
+        pending = {k for k in pending if bd[k] < -tau - 1e-12}
+        if not pending:
+            break
+        w = np.asarray(M.inc @ lam).ravel()
+        k = max(pending, key=lambda q: w[q])
+        pending.discard(k)
+        keep = np.ones(len(M.b), bool); keep[M.inc[k].indices] = False
+        res = linprog(M.c, A_ub=M.A[keep], b_ub=M.b[keep], bounds=list(zip(-M.bnd, M.bnd)), method='highs-ds')
+        nlp += 1
+        if not res.success:
+            continue
+        if res.fun < -tau:
+            hits.append((float(res.fun), int(k)))
+        lam = np.zeros(len(M.b)); lam[keep] = np.maximum(-res.ineqlin.marginals, 0.0)
+    if log:
+        log(f'lp_screen: {nlp} LPs, {len(hits)} hits, {len(pending)} unresolved')
+    hits.sort()
+    return hits, nlp
+
+
 def screen(D, k, secs_each, rng, deadline):
     res = []
     for i in candidates(D, k, rng):
@@ -138,7 +193,24 @@ def improve(D, seconds, seed, keep=3, k=None):
     t0 = time.time(); n1 = len(D)
     k = k or (60 if n1 <= 400 else 40)
     each = 1.0 if n1 <= 300 else 2.0 if n1 <= 600 else 3.0
-    scr = screen(D, k, each, rng, t0 + 0.4 * seconds)
+    # exact dual screen first: compact only the deletions the first-order LP says can shrink the side
+    try:
+        hits, _ = lp_screen(D, 1e-6, budget=150 if n1 <= 600 else 90)
+    except Exception:
+        hits = []
+    scr = []
+    for _, i in hits[:6]:
+        if time.time() > t0 + 0.45 * seconds:
+            break
+        Z, _ = compact_rot(np.delete(D, i, axis=0), iters=150, time_limit=2 * each)
+        try:
+            Zf, L = finalize(Z)
+        except Exception:
+            continue
+        scr.append((L, int(i), Zf))
+    if not scr:
+        scr = screen(D, k, each, rng, t0 + 0.4 * seconds)
+    scr.sort(key=lambda r: r[0])
     if not scr:
         return None, math.inf, {}
     best_L, best_X = scr[0][0], scr[0][2]

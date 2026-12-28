@@ -45,6 +45,9 @@ def source(m, P, bank_state):
         best = (ls, f'{SEEDED}/n{m:04d}.csv')
     if m in P and bank_state[str(m)]['source'] != 'own' and bank_state[str(m)]['L'] < best[0]:
         best = (bank_state[str(m)]['L'], f'{BANK}/n{m:04d}.csv')
+    lp = L_of(os.path.join(paths.ATTACK, 'pool'), m)          # newer public packings, pool sizes only, verified
+    if m in P and lp < best[0]:
+        best = (lp, os.path.join(paths.ATTACK, 'pool', f'n{m:04d}.csv'))
     return load(best[1])
 
 
