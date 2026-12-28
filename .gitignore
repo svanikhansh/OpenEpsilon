@@ -20,3 +20,6 @@ __pycache__/
 !/private/vendor/*/Cargo.lock
 # public-seeded packings and possible records: never pushed to the public repo
 /private/attack/
+
+# seeded GPU kit holds public-derived packings: never push
+/private/notebook_seeded/kit/
