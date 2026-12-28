@@ -1,38 +1,119 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenEpsilon</title>
-<meta name="description" content="Packing n unit squares into the smallest square for every n from 1 to 1000, with our own search code.">
+<meta name="description" content="Dashboard of our own-code packings for the Kaggle Squares in Squares competition: n unit squares in the smallest square, n = 1 to 1000.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght,GRAD@17..18,400..700,0&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 </head><body>
-<nav><div class="wrap"><a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="5" width="9" height="9" rx="1" fill="#abc4ff" stroke="#000" stroke-width="1.2" transform="rotate(-18 13.5 9.5)"/></svg><span>OpenEpsilon</span></a>
-<div class="pages"><a href="index.html" aria-current="page">Overview</a><a href="packings.html">Packings</a><a href="score.html">Score</a><a href="methods.html">Methods</a></div></div></nav>
-<header class="band hero" id="top"><div class="wrap">
-<div>
-<h1>OpenEpsilon</h1>
-<p class="lede">The smallest square around n unit squares, for every n from 1 to 1000. Found by code we wrote.</p>
-<div class="stats"><div><b class="num" data-stat="total" data-d="4">0</b><span>our total score</span></div><div><b class="num" data-stat="below" data-d="3">0</b><span>below the plain grid</span></div><div><b class="num" data-stat="gap" data-d="3">0</b><span>to the best published</span></div></div>
-<div class="cta"><a class="btn primary" href="packings.html">Explore the packings</a><a class="btn" href="score.html">See every score</a></div>
+<div class="app">
+<aside class="side">
+  <a class="mark" href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="5" width="9" height="9" rx="1.2" fill="#e0e1dd" transform="rotate(-18 13.5 9.5)"/></svg><span>OpenEpsilon</span></a>
+  <nav class="menu" aria-label="Sections">
+    <a href="#overview" aria-current="true">Overview</a>
+    <a href="#packings">Packings</a>
+    <a href="#score">Score</a>
+    <a href="#methods">Methods</a>
+    <a href="#runs">Runs</a>
+  </nav>
+  <div class="side-foot">
+    <p>Kaggle Squares in Squares. Every packing here is our own code's output, checked with the official metric.</p>
+    <a href="https://github.com/svanikhansh/OpenEpsilon">Source on GitHub</a>
+  </div>
+</aside>
+
+<main class="main">
+<header class="top" id="overview">
+  <div><h1>Overview</h1><p>n unit squares in the smallest square, for every n from 1 to 1000. Lower is better.</p></div>
+  <span class="stamp">Snapshot of 28 December 2026</span>
+</header>
+
+<section class="kpis" aria-label="Key figures">
+  <div class="kpi"><span>Our total score</span><b class="num" data-stat="total" data-d="3">0</b><small><span class="num" data-stat="drop" data-d="3">0</span> since the first submission</small></div>
+  <div class="kpi"><span>Gap to the best published</span><b class="num" data-stat="gap" data-d="3">0</b><small>best published total <span class="num" data-stat="best" data-d="3">0</span></small></div>
+  <div class="kpi"><span>Sizes matching the best</span><b class="num" data-stat="match">0</b><small>of 1000 sizes</small></div>
+  <div class="kpi"><span>Below the plain grid</span><b class="num" data-stat="below" data-d="3">0</b><small><span class="num" data-stat="tilted">0</span> sizes tilt a square</small></div>
+</section>
+
+<section class="grid">
+  <article class="card span2">
+    <div class="card-h"><h2>Score descent</h2><p>Total after each stage; the dashed segment runs to the best published sum.</p></div>
+    <div class="chart fill"><svg id="curve" style="height:100%;min-height:300px" role="img" aria-label="Total score after each stage"></svg><div class="tip" id="ctip"></div></div>
+  </article>
+  <article class="card" id="viewer">
+    <div class="card-h"><h2>Packing viewer</h2><p>Tilted squares are shaded by angle; the dashed square is the grid side.</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Choose a size"></div>
+    <svg class="plate" id="plate" data-start="128" role="img" aria-labelledby="readout"></svg>
+    <div class="read" id="readout" aria-live="polite"></div>
+  </article>
+</section>
+
+<header class="sec" id="packings"><h2>Packings</h2></header>
+<section class="grid">
+  <article class="card span2">
+    <div class="card-h"><h2>Tilt angles by size</h2><p id="angsub">Share of squares at each tilt angle, in bands of 50 sizes; the bar on the right is the upright share.</p></div>
+    <div class="chart"><svg id="ang" role="img" aria-label="Heatmap of tilt angles by size"></svg><div class="tip" id="atip"></div></div>
+  </article>
+  <article class="card">
+    <div class="card-h"><h2>This size</h2><p>The size open in the viewer.</p></div>
+    <div class="facts" id="facts"></div>
+  </article>
+  <article class="card span3">
+    <div class="card-h"><h2>Gallery</h2><p>Pick a size to open it in the viewer.</p></div>
+    <div class="gal" id="gal"></div>
+  </article>
+</section>
+
+<header class="sec" id="score"><h2>Score</h2></header>
+<section class="grid">
+  <article class="card span3">
+    <div class="card-h row"><div><h2>Score map</h2><p>Row k holds n = k² to (k+1)² − 1. Hover a cell for its numbers.</p></div>
+      <div class="legend"><span id="smin">0</span><i></i><span id="smax">0.2</span></div></div>
+    <div class="seg" id="metric" role="group" aria-label="Metric"></div>
+    <div class="chart"><svg id="heat" role="img" aria-label="Heatmap of all 1000 sizes"></svg><div class="tip" id="htip"></div></div>
+  </article>
+  <article class="card span2">
+    <div class="card-h"><h2>Sawtooth</h2><p>Score per size. The grid jumps after every square number; tilting files the teeth down.</p></div>
+    <div class="chart"><svg id="saw" style="height:280px" role="img" aria-label="Score per size for ours, the best published and the grid"></svg><div class="tip" id="stip"></div></div>
+    <div class="keys"><span class="k own">Ours</span><span class="k pub">Best published</span><span class="k grd">Grid</span></div>
+  </article>
+  <article class="card">
+    <div class="card-h"><h2>Where the gap is</h2><p>Gap to the best published, by size range.</p></div>
+    <table class="tbl" id="gaptable"><thead><tr><th>Sizes</th><th class="r">Open</th><th class="r">Gap</th><th></th></tr></thead><tbody></tbody></table>
+  </article>
+</section>
+
+<header class="sec" id="methods"><h2>Methods</h2></header>
+<section class="grid">
+  <article class="card span2">
+    <div class="card-h"><h2>What each mechanism gained</h2><p>Sizes improved against score gained, both on log scales.</p></div>
+    <div class="chart"><svg id="bubbles" style="height:320px" role="img" aria-label="Sizes improved against score gained for each mechanism"></svg><div class="tip" id="btip"></div></div>
+  </article>
+  <article class="card">
+    <div class="card-h"><h2>Rules we keep</h2><p>Every saved packing passes all of these.</p></div>
+    <ul class="rules">
+      <li><b>Official metric</b><span>both CSV read modes</span></li>
+      <li><b>1e-12 clearance</b><span>between every pair of squares</span></li>
+      <li><b>Own code only</b><span>public ideas reimplemented and credited</span></li>
+      <li><b>No public packings</b><span>never seeds, never stored</span></li>
+    </ul>
+  </article>
+  <article class="card span3">
+    <div class="card-h"><h2>Mechanisms</h2><p>As measured in our runs; gains overlap where two mechanisms improve the same size.</p></div>
+    <div class="scroll"><table class="tbl" id="mechtable"><thead><tr><th>Mechanism</th><th>Idea from</th><th>Status</th><th class="r">Sizes</th><th class="r">Gain</th><th></th></tr></thead><tbody></tbody></table></div>
+  </article>
+</section>
+
+<header class="sec" id="runs"><h2>Runs</h2></header>
+<section class="grid">
+  <article class="card span3">
+    <div class="card-h"><h2>Search runs</h2><p>Local and cloud jobs. Cloud results come back only after we re-verify them here.</p></div>
+    <div class="scroll"><table class="tbl" id="runtable"><thead><tr><th>Run</th><th>Where</th><th>Work</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  </article>
+</section>
+<footer class="foot"><span>OpenEpsilon research on the Kaggle Squares in Squares competition.</span><a href="https://github.com/svanikhansh/OpenEpsilon">Source on GitHub</a></footer>
+</main>
 </div>
-<div class="panel"><div class="chips" id="chips" role="group" aria-label="Choose a size"></div><svg class="plate" id="plate" data-start="128" role="img" aria-labelledby="readout"></svg><div class="read" id="readout" aria-live="polite"></div></div>
-</div></header>
-<section class="band" id="progress"><div class="wrap">
-<h2>The descent</h2>
-<p class="sub">Total score after each stage of the search. Lower is better; the dashed line runs to the best published sum.</p>
-<div class="panel chart"><svg id="curve" style="height:360px" role="img" aria-label="Total score after each stage"></svg><div class="tip" id="ctip"></div></div>
-</div></section>
-<section class="band"><div class="wrap">
-<h2>Explore</h2>
-<div class="cards">
-<a class="card" href="packings.html"><svg id="mini-pack" viewBox="0 0 10 10" aria-hidden="true"></svg><div><b>Packings</b><span>Viewer, gallery and the angles our squares tilt to.</span></div></a>
-<a class="card" href="score.html"><svg id="mini-heat" viewBox="0 0 200 100" aria-hidden="true"></svg><div><b>Score</b><span>All 1000 sizes on one heatmap, and the sawtooth.</span></div></a>
-<a class="card" href="methods.html"><svg viewBox="0 0 200 125" aria-hidden="true"><g fill="none" stroke="#abc4ff" stroke-width="2"><circle cx="58" cy="44" r="22" fill="#abc4ff"/><circle cx="112" cy="70" r="14" fill="rgba(171,196,255,.35)"/><circle cx="148" cy="48" r="10" fill="rgba(171,196,255,.35)"/><circle cx="90" cy="98" r="8" fill="#abc4ff"/></g><path d="M20 112H184M20 112V14" stroke="rgba(193,211,254,.3)"/></svg><div><b>Methods</b><span>The pipeline and every mechanism, with what each one gained.</span></div></a>
-</div>
-</div></section>
-<footer><div class="wrap"><div><div class="links"><a href="index.html">Overview</a><a href="packings.html">Packings</a><a href="score.html">Score</a><a href="methods.html">Methods</a><a href="https://github.com/svanikhansh/OpenEpsilon">Source on GitHub</a></div>
-<p class="fine">OpenEpsilon, research on the Kaggle Squares in Squares competition. Every packing is our own code's output, checked with the official metric.</p></div>
-<p class="fine">Snapshot of 27 December 2026</p></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
 <script src="assets/data.js"></script><script src="assets/meta.js"></script><script src="assets/app.js"></script>
 </body></html>
