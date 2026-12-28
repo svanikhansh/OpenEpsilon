@@ -41,11 +41,42 @@ def own_side(n, own_dir):
     return float(json.load(open(p))['L']) if os.path.exists(p) else math.inf
 
 
+def level(S, lev):
+    """horizontal levels where upright rows can end: lev = 2j -> y = j, lev = 2j + 1 -> y = j + frac(S)"""
+    k = int(math.floor(S + 1e-12)); d = S - k
+    return lev // 2 + (d if lev % 2 else 0.0)
+
+
+def flush_shifts(S, t, u0, Yb):
+    """column shifts that make the lattice rows horizontal (shear -tan t, the Kearney-Shiu floor-aligned
+    strip) with the lowest vertices of one row exactly on the line y = Yb (+ 2e-9 clearance)"""
+    nq = bimis.n_columns(S, t, u0); q0 = int(math.floor(-u0)) - 1
+    c, s = math.cos(t), math.sin(t); h = 0.5 * (c + s)
+    u = u0 + q0 + np.arange(nq) + 0.5
+    return ((Yb + h + 2e-9 - u * s) / c - 0.5) % 1.0
+
+
+def solve_top(t, R, H):
+    """angle near t with R*cos(t) + sin(t) = H - 4e-9 (R tilted rows fill the slab height H exactly)"""
+    H = H - 4e-9
+    f = lambda a: R * math.cos(a) + math.sin(a) - H
+    peak = math.atan(1.0 / R)
+    lo, hi = (1e-4, peak) if t < peak else (peak, math.pi / 4)
+    if f(lo) * f(hi) > 0:
+        return None
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if (f(lo) > 0) == (f(mid) > 0):
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def _cells(S, p):
-    t, u0, s0, dl, oy, cuts = p
-    nq = bimis.n_columns(S, t, u0)
-    sh = (s0 + dl * np.arange(nq)) % 1.0
-    return bimis.tilted_cells(S, t, u0, sh), bimis.axis_cells(S, oy, cuts)
+    t, u0, lev, oy, cuts = p
+    T = bimis.tilted_cells(S, t, u0, flush_shifts(S, t, u0, level(S, lev)))
+    return T, bimis.axis_cells(S, oy, cuts)
 
 
 def count(S, p):
@@ -65,22 +96,22 @@ def poses(S, p):
 
 def _rand_params(S, rng):
     k = int(S)
-    if rng.random() < 0.5:
+    if rng.random() < 0.3:
         deg = rng.choice(FAMILIES) + rng.uniform(-1.5, 1.5)
     else:
-        deg = rng.uniform(5.0, 44.0)
-    return [math.radians(deg), rng.random(), rng.random(), rng.random(), int(rng.integers(0, k + 1)),
+        deg = rng.uniform(3.0, 44.0)
+    return [math.radians(deg), rng.random(), int(rng.integers(0, 2 * k + 1)), int(rng.integers(0, k + 1)),
             rng.integers(0, k + 1, size=k + 2).astype(np.int64)]
 
 
 def _fit(S, p):
     """adapt a parameter set found at another side (cut arrays sized to int(S))"""
     k = int(S)
-    cuts = np.resize(p[5], k + 2).clip(0, k).astype(np.int64)
-    return [p[0], p[1], p[2], p[3], min(p[4], k), cuts]
+    cuts = np.resize(p[4], k + 2).clip(0, k).astype(np.int64)
+    return [p[0], p[1], min(p[2], 2 * k), min(p[3], k), cuts]
 
 
-def search(S, iters, rng, init=None, starts=200, target=None):
+def search(S, iters, rng, init=None, starts=300, target=None):
     k = int(S)
     best = (-1, None)
     if init is not None:
@@ -96,19 +127,27 @@ def search(S, iters, rng, init=None, starts=200, target=None):
     for _ in range(iters):
         if target is not None and cur >= target:
             break
-        q = [p[0], p[1], p[2], p[3], p[4], p[5].copy()]
+        q = [p[0], p[1], p[2], p[3], p[4].copy()]
         r = rng.random()
-        if r < 0.4:
-            i = int(rng.integers(4))
-            q[i] = q[i] + rng.normal() * (0.01, 0.05, 0.05, 0.05)[i] * 10 ** -rng.uniform(0, 2)
-        elif r < 0.5:
-            q[4] = int(rng.integers(0, k + 1))
+        if r < 0.3:
+            i = int(rng.integers(2))
+            q[i] = q[i] + rng.normal() * (0.01, 0.05)[i] * 10 ** -rng.uniform(0, 2)
+        elif r < 0.38:
+            q[2] = int(rng.integers(0, 2 * k + 1))
+        elif r < 0.45:   # top flush: R rows exactly fill up to another level
+            R = int(rng.integers(2, k)); Yt = level(S, int(rng.integers(0, 2 * k + 1)))
+            a = solve_top(q[0], R, Yt - level(S, q[2]))
+            if a is None:
+                continue
+            q[0] = a
+        elif r < 0.52:
+            q[3] = int(rng.integers(0, k + 1))
         elif r < 0.6:   # shift a block of row cuts together
             a = int(rng.integers(k + 2)); b = min(k + 2, a + int(rng.integers(1, 6)))
-            q[5][a:b] = np.clip(q[5][a:b] + rng.choice([-1, 1]), 0, k)
+            q[4][a:b] = np.clip(q[4][a:b] + rng.choice([-1, 1]), 0, k)
         else:
             i = int(rng.integers(k + 2))
-            q[5][i] = rng.integers(0, k + 1) if rng.random() < 0.3 else min(k, max(0, q[5][i] + rng.choice([-2, -1, 1, 2])))
+            q[4][i] = rng.integers(0, k + 1) if rng.random() < 0.3 else min(k, max(0, q[4][i] + rng.choice([-2, -1, 1, 2])))
         c = count(S, q)
         if c >= cur:
             cur, p = c, q
@@ -166,29 +205,30 @@ def design(n, S_hi, S_lo, seconds, rng, steps=6, iters=4000):
     return ok
 
 
-def run_design(n, seconds, seed, own_dir):
+def run_design(n, seconds, seed, own_dir, iters=8000):
+    """repeated rounds: ladder/bisect the design side, compact the trimmed design; keep every round's result"""
+    from pack.compact import side
     rng = np.random.default_rng(seed)
     t0 = time.time()
     L_own = own_side(n, own_dir)
     if not math.isfinite(L_own):
         L_own = math.ceil(math.sqrt(n))
-    S_hi = L_own + 0.12
-    S_lo = max(math.sqrt(n), L_own - 0.12)
-    d = design(n, S_hi, S_lo, 0.45 * seconds, rng)
-    if d is None:
-        return []
-    S, c, p = d
-    P = unjam(poses(S, p))
-    X = trim(P, n)
-    X = unjam(X)
-    left = max(5.0, seconds - (time.time() - t0))
-    try:
-        Y, _ = compact_rot(X, time_limit=left, iters=400)
-    except Exception:
-        Y = X
-    out = [(n, Y)]
-    if c > n:
-        out.append((c, P))     # the raw design is also a candidate for its own count
+    out = []; best = math.inf; hi0 = L_own + 0.10
+    while time.time() - t0 < 0.8 * seconds:
+        d = design(n, hi0, max(math.sqrt(n), L_own - 0.10), 0.35 * seconds, rng, iters=iters)
+        if d is None:
+            continue
+        S, c, p = d
+        hi0 = min(hi0, S + 0.02)          # the next rounds start just above the best design side so far
+        X = unjam(trim(poses(S, p), n))
+        left = max(5.0, seconds - (time.time() - t0))
+        try:
+            Y, _ = compact_rot(X, time_limit=min(left, 0.5 * seconds), iters=400)
+        except Exception:
+            Y = X
+        L = side(Y)
+        if L < best:
+            best = L; out.append((n, Y))
     return out
 
 
@@ -219,7 +259,7 @@ def refill_chain(X, L, seconds, rng, rmin=2.0, rmax=3.5):
     return out
 
 
-def run(n, seconds, seed, own_dir):
+def run_refill(n, seconds, seed, own_dir):
     """window refill of our packings of n-1, n-2, n-3 (sides below ours for n) with their own lattices"""
     from mech import lattice_refill as lr
     rng = np.random.default_rng(seed)
@@ -239,3 +279,8 @@ def run(n, seconds, seed, own_dir):
                 cands.append((c, Y))
     # also n itself (gains there give n + 1, n + 2 at our side of n)
     return cands
+
+
+def run(n, seconds, seed, own_dir):
+    """the mechanism entry point: snapped tilted-lattice designs + compaction (run_refill never gained)"""
+    return run_design(n, seconds, seed, own_dir)
