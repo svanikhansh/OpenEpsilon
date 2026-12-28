@@ -1,9 +1,11 @@
 {
  "n": 873,
- "L": "30.00000000000000000000000000000000000000000000000000",
- "score": 0.015346165133619083,
- "method": "grid",
+ "L": "29.99401666887027648886272923385139591910361551014356",
+ "score": 0.01514366005637613,
+ "method": "transplant",
  "seed": null,
- "timestamp": "2026-12-26T17:20:12-0500",
- "previous_L": null
+ "timestamp": "2026-12-28T09:30:04-0500",
+ "previous_L": "30.00000000000000000000000000000000000000000000000000",
+ "exp": "CL-transplant-0024",
+ "via": "cloud branch origin/claude/w2-closure, re-verified locally"
 }

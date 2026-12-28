@@ -47,6 +47,12 @@ The user lifted the research-only rules: all public material (any Kaggle noteboo
 GitHub) may be read, downloaded and merged into submissions. own/ stays OUR-code-only (provenance); public
 merges live in public/ and merged/. Submitting still needs the user's explicit OK each time.
 
+## MODE CHANGE 2 (2026-12-28, user): copy public code, start from public packings
+Goal: beat the leaderboard top (22.0205) from the bank (22.0465). Public code may be copied and public packings
+used as seeds. Vendor only licensed code (MIT/Apache/CC BY) into `private/vendor/<source>/` with its LICENSE and a
+credit; unlicensed code stays local and gitignored. Read copied code fully before running it; never run anything
+from public/. Public-seeded results go to `private/attack/` (then merge_public into the bank), never to own/.
+
 ## Research rules (from the user's original brief; superseded for submissions by the mode change above)
 - Goal: original packings and methods that beat best_known, not reassembling public work.
 - Sources: the 3 notebooks in reference/ only, no other Kaggle notebooks. Web, papers and layout

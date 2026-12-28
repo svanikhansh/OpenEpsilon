@@ -1,10 +1,11 @@
 {
  "n": 414,
- "L": "20.87743448959504131085075900156927743939875410166112",
- "score": 0.026069926880536443,
- "method": "two_arm (own two-arm KS-slab + staircase MIS + compact_rot)",
+ "L": "20.86396103087468785552306789877065243303270740583087",
+ "score": 0.02540774251056943,
+ "method": "fault_dp",
  "seed": null,
- "timestamp": "2026-12-27T21:59:24-0500",
- "previous_L": "20.90443581358590633226135047247521299572270233337499",
- "exp": "M002"
+ "timestamp": "2026-12-28T09:28:13-0500",
+ "previous_L": "20.87743448959504131085075900156927743939875410166112",
+ "exp": "CL-fault_dp-0005",
+ "via": "cloud branch origin/claude/w2-closure, re-verified locally"
 }

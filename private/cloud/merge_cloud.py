@@ -28,6 +28,7 @@ if __name__ == '__main__':
     subprocess.run(['git', 'fetch', '-q', 'origin', '+refs/heads/claude/*:refs/remotes/origin/claude/*'], check=True, cwd=paths.PROJECT)
     branches = subprocess.run(['git', 'for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/claude/'],
                               capture_output=True, text=True, cwd=paths.PROJECT).stdout.split()
+    branches.sort(key=lambda b: (not b.endswith('/w2-closure'), b))   # closure first: it already holds most gains
     print('cloud branches:', branches)
     before = sum(own_L(n) / math.sqrt(n) - 1 for n in range(1, 1001)); took = []
     for BR in branches:

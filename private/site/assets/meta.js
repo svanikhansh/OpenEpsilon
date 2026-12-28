@@ -5,6 +5,8 @@ window.OE_STAGES = [
   ['Guillotine layouts', 23.8200, 'stage A, 30 sizes'],
   ['Size transfer', 23.8016, 'stage B, border growth and deletion'],
   ['Mechanism fan-out', 23.2515, 'seven new mechanisms, results stored'],
+  ['Closure round 1', 22.9113, 'fault lines, family steps and blocks over every size'],
+  ['First cloud night', 22.7407, '14 cloud sessions, 318 sizes re-verified and merged'],
 ];
 window.OE_MECH = [
   { name: 'Fault-line gadgets', credit: 'idea: Chris Deotte', status: 'win', sizes: 634, gain: 0.587, note: 'two offset grids joined by gadgets cut from our own packings; first pass and closure round 1' },
@@ -21,13 +23,18 @@ window.OE_MECH = [
   { name: 'Hole growing', credit: 'Gensane and Ryckelynck, 2005', status: 'dry', sizes: 0, gain: 0, note: 'stops at the width of the hole' },
 ];
 window.OE_RUNS = [
+  { name: 'Closure loop, cloud', where: 'Cloud, Sonnet 5.5', work: 'fault lines, family steps, blocks, corner inserts on every branch', status: 'done', note: '0.158 on 305 sizes, with the other sessions' gains' },
+  { name: 'Near-square sizes', where: 'Cloud, Opus 5.5', work: 'gadgets for sizes just above and below k²', status: 'done', note: '0.062 on 94 sizes' },
+  { name: 'Quench', where: 'Cloud, Opus 5.5', work: 'smooth squeeze, kick and compact, n 50 to 400', status: 'done', note: '0.024 on 73 sizes' },
+  { name: 'Symmetric search', where: 'Cloud, Opus 5.5', work: 'half the squares free, mirror the rest, n 20 to 150', status: 'done', note: '0.022 on 10 sizes' },
+  { name: 'Island genetic algorithm', where: 'Cloud, Opus 5.5', work: 'soft packings evolved on islands, n 20 to 200', status: 'done', note: '0.022 on 43 sizes' },
+  { name: 'Hopper search', where: 'Cloud, Sonnet 5.5', work: 'fast hopper and basin hopping on the largest gaps', status: 'done', note: '0.018 on 134 sizes' },
+  { name: 'Transplant', where: 'Cloud, Opus 5.5', work: 'move a region between our own packings', status: 'done', note: '0.018 on 134 sizes' },
+  { name: 'Brute force, mid and large', where: 'Cloud, Sonnet 5.5', work: 'fast hopper, n 201 to 1000', status: 'done', note: '0.013 on 172 sizes' },
+  { name: 'Diagonal band with annealing', where: 'Cloud, Opus 5.5', work: 'thick tilted band that settles, n 300 to 900', status: 'done', note: '0.007 on 9 sizes' },
+  { name: 'Tilted lattice', where: 'Cloud, Opus 5.5', work: 'one-angle lattice with an upright frame, n 400 to 1000', status: 'dry', note: '2 sizes' },
+  { name: 'Family optimizer', where: 'Cloud, Opus 5.5', work: 'band layouts tuned by a few parameters, n 300 to 1000', status: 'dry', note: '2 sizes; layouts 0.03 to 0.08 behind ours' },
+  { name: 'Public pipeline analysis', where: 'Cloud, Opus 5.5', work: 'how the public reaches 22.04, range by range', status: 'done', note: 'report and 8 new briefs' },
   { name: 'Closure loop, round 1', where: 'Local, 6 cores', work: 'fault lines, family steps, diamond blocks, corner inserts', status: 'done', note: '23.251 to 22.911' },
   { name: 'Mechanism fan-out', where: 'Local, 7 agents', work: 'seven mechanisms built and tested', status: 'done', note: '23.802 to 23.251' },
-  { name: 'Tilted lattice', where: 'Cloud, Opus 5.5', work: 'one-angle lattice with an upright frame, n 400 to 1000', status: 'live', note: 'claim order may vary' },
-  { name: 'Diagonal band with annealing', where: 'Cloud, Opus 5.5', work: 'thick tilted band that settles, n 300 to 900', status: 'live', note: '' },
-  { name: 'Island genetic algorithm', where: 'Cloud, Opus 5.5', work: 'soft packings evolved on islands, n 20 to 200', status: 'live', note: '' },
-  { name: 'Transplant', where: 'Cloud, Opus 5.5', work: 'move a region between our own packings', status: 'live', note: '' },
-  { name: 'Quench', where: 'Cloud, Opus 5.5', work: 'shake and squeeze, n 50 to 400', status: 'live', note: '' },
-  { name: 'Symmetric search', where: 'Cloud, Opus 5.5', work: 'half the squares free, mirror the rest, n 20 to 150', status: 'live', note: '' },
-  { name: 'Hopper search', where: 'Cloud, Sonnet 5.5', work: 'fast hopper and basin hopping on the largest gaps', status: 'live', note: 'second run at 3 am' },
 ];

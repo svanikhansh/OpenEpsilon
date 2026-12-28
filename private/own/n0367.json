@@ -1,10 +1,11 @@
 {
  "n": 367,
- "L": "19.70710678922680214000000000000000000000000000000000",
- "score": 0.02870260079254905,
- "method": "fault_dp (own gadgets, Deotte composition idea)",
+ "L": "19.69238815560931624862203280158256011814078967840041",
+ "score": 0.027934294371705137,
+ "method": "family_step",
  "seed": null,
- "timestamp": "2026-12-27T16:48:59-0500",
- "previous_L": "19.74790080162942106293630205758764283257897714815967",
- "exp": "M001"
+ "timestamp": "2026-12-28T09:28:03-0500",
+ "previous_L": "19.70710678922680214000000000000000000000000000000000",
+ "exp": "CL-family_step-0003",
+ "via": "cloud branch origin/claude/w2-closure, re-verified locally"
 }
