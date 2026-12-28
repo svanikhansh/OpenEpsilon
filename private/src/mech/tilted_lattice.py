@@ -178,7 +178,8 @@ def run(n, seconds, seed, own_dir):
     if d is None:
         return []
     S, c, p = d
-    X = trim(poses(S, p), n)
+    P = unjam(poses(S, p))
+    X = trim(P, n)
     X = unjam(X)
     left = max(5.0, seconds - (time.time() - t0))
     try:
@@ -186,4 +187,6 @@ def run(n, seconds, seed, own_dir):
     except Exception:
         Y = X
     out = [(n, Y)]
+    if c > n:
+        out.append((c, P))     # the raw design is also a candidate for its own count
     return out
