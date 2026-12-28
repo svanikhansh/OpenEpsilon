@@ -582,7 +582,7 @@ def run(n, seconds, seed, own_dir):
     from pack.compact import compact_rot, side
     rng = np.random.default_rng(seed + 7)
     t0 = time.time()
-    found = search(n, 0.5 * seconds, seed, own_dir)
+    found = search(n, 0.7 * seconds, seed, own_dir)
     out = []
     for S, c, K, x in found[:2]:
         tot, X = count2(S, x, want=True) if K == -2 else count(S, x, K, want=True)
