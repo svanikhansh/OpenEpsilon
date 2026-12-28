@@ -1,0 +1,27 @@
+open sizes 1-100: 21
+  own_tilt_share: mean 0.250 median 0.261
+  rec_tilt_share: mean 0.348 median 0.333
+  own_families(>=5% of tilted, 0.5deg bins): mean 2.905 median 3.000
+  rec_families(listed): mean 2.048 median 2.000
+  own_top_angle: mean 35.500 median 44.000
+  rec_top_angle: mean 34.476 median 35.500
+  own_top_angle 5deg hist [(45, 11), (40, 4), (20, 3), (0, 2), (30, 1)]
+  rec_top_angle 5deg hist [(30, 4), (40, 4), (45, 4), (35, 4), (25, 3), (20, 2)]
+open sizes 101-400: 128
+  own_tilt_share: mean 0.187 median 0.178
+  rec_tilt_share: mean 0.310 median 0.320
+  own_families(>=5% of tilted, 0.5deg bins): mean 1.867 median 1.000
+  rec_families(listed): mean 2.633 median 3.000
+  own_top_angle: mean 29.930 median 44.000
+  rec_top_angle: mean 30.000 median 27.000
+  own_top_angle 5deg hist [(45, 68), (0, 28), (20, 13), (25, 7), (30, 7), (40, 3)]
+  rec_top_angle 5deg hist [(25, 46), (20, 22), (40, 21), (35, 13), (45, 12), (30, 12)]
+open sizes 401-1000: 358
+  own_tilt_share: mean 0.240 median 0.306
+  rec_tilt_share: mean 0.332 median 0.345
+  own_families(>=5% of tilted, 0.5deg bins): mean 1.338 median 1.000
+  rec_families(listed): mean 2.978 median 3.000
+  own_top_angle: mean 25.901 median 19.500
+  rec_top_angle: mean 23.042 median 22.000
+  own_top_angle 5deg hist [(45, 135), (20, 90), (15, 59), (0, 49), (25, 22), (10, 2)]
+  rec_top_angle 5deg hist [(20, 144), (25, 100), (15, 59), (40, 19), (30, 14), (35, 11)]
