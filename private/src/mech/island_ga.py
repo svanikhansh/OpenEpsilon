@@ -47,6 +47,7 @@ from pack.relax import relax, repair
 from mech.basin_hop import _own, _deletion_seed, _loads
 
 E_FREE = 1e-22
+E_TRY = 1e-7
 DELTAS = (5e-4, 2e-3, 6e-3, 2e-2)
 
 
@@ -222,7 +223,7 @@ class Island:
             if R is not None:
                 self.pop.append((E, R))
         self.pop.sort(key=lambda z: z[0])
-        self.kids = 0; self.last_gain = 0
+        self.kids = 0; self.last_gain = 0; self.last_try = math.inf
 
     def add(self, E, Q, size):
         if any(abs(E - e) <= 1e-3 * max(e, 1e-30) for e, _ in self.pop):
@@ -284,10 +285,18 @@ def run(n: int, seconds: float, seed: int, own_dir: str, log=None, return_stats=
                     if log:
                         log(f'  island {k} d={isl.delta:.0e} find {Lbest:.9f} kids {stats["kids"]} {time.time() - t0:.0f}s')
                 base = min(LZ, isl.B + isl.delta * 0.5)
-                isl.anchor = base; isl.B = base - isl.delta
+                isl.anchor = base; isl.B = base - isl.delta; isl.last_try = math.inf
                 isl.pop = [(e, P) for e, P in ((lambda r: (r[1], r[0]))(_relax(m[1] * (isl.B / (isl.B + isl.delta)), isl.B))
                                                for m in isl.pop) if np.isfinite(e)]
                 isl.pop.sort(key=lambda z: z[0])
+            elif isl.pop[0][0] < E_TRY and isl.pop[0][0] < 0.5 * isl.last_try:
+                # nearly soft-free and better than at the last try: repair + compact may already beat the best
+                isl.last_try = isl.pop[0][0]; stats['legal_tries'] += 1
+                Z, LZ = legalise(isl.pop[0][1], isl.B, Lbest, tl)
+                if Z is not None and LZ < Lbest - 1e-12:
+                    best, Lbest = Z.copy(), LZ; stats['finds'] += 1
+                    if log:
+                        log(f'  island {k} d={isl.delta:.0e} near-free find {Lbest:.9f} E {isl.last_try:.1e} {time.time() - t0:.0f}s')
             if isl.kids - isl.last_gain > stall:    # stalled: restart from the global best
                 stats['restarts'] += 1
                 isl.__init__(best, Lbest, DELTAS[int(rng.integers(len(DELTAS)))], pop, rng, 0.0)
