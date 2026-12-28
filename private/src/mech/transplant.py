@@ -325,9 +325,10 @@ def envelopes(X, nb, cuts):
 
 
 @njit(cache=True)
-def best_joins(RA, cA, nA, LA, LB, cB, nB, LbSide, need, Scap, out, nout, cutsA, cutsB, win):
-    """for every cut ca of A and cb of B: t = max(RA - LB) + GAP; count = cA + (nB - cB);
-    side = max(max RA, t + LbSide, heights); keep the best nout plans (side, ca, cb, t) with count >= need"""
+def best_joins(RA, cA, nA, LA, LB, cB, nB, LbSide, need, Scap, out, nout, cutsA, cutsB, win, ostep, omax):
+    """for every cut ca of A, cut cb of B and vertical offset o of B (bins, |o| <= omax, step ostep):
+    t = max_b(RA[b] - LB[b - o]) + GAP; count = cA + (nB - cB); side = max(width, height); keep the best
+    nout plans (side, ca, cb, t, count, o) with count >= need and side < Scap. nA is unused (kept for API)."""
     nca = RA.shape[0]; ncb = LB.shape[0]; nb = RA.shape[1]
     for i in range(nca):
         mx = -1e300
@@ -339,24 +340,31 @@ def best_joins(RA, cA, nA, LA, LB, cB, nB, LbSide, need, Scap, out, nout, cutsA,
             cnt = cA[i] + nB - cB[j]
             if cnt < need or cA[i] == 0 or cB[j] == nB:
                 continue
-            t = -1e300
-            for b in range(nb):
-                v = RA[i, b] - LB[j, b]
-                if v > t: t = v
-            t += GAP
-            S = max(max(mx, t + LbSide), nA)       # nA carries the height bound here
-            if S >= Scap:
-                continue
-            # insert into the worst slot
-            w = 0
-            for q in range(nout):
-                if out[q, 0] > out[w, 0]: w = q
-            if S < out[w, 0]:
-                out[w, 0] = S; out[w, 1] = i; out[w, 2] = j; out[w, 3] = t; out[w, 4] = cnt
+            for o in range(-omax, omax + 1, ostep):
+                oy = o * DY
+                H = max(LA, oy + LbSide) - min(0.0, oy)
+                if H >= Scap:
+                    continue
+                t = -1e300
+                for b in range(nb):
+                    bb = b - o
+                    if bb < 0 or bb >= nb:
+                        continue
+                    v = RA[i, b] - LB[j, bb]
+                    if v > t: t = v
+                t += GAP
+                S = max(max(mx, t + LbSide), H)
+                if S >= Scap:
+                    continue
+                w = 0
+                for q in range(nout):
+                    if out[q, 0] > out[w, 0]: w = q
+                if S < out[w, 0]:
+                    out[w, 0] = S; out[w, 1] = i; out[w, 2] = j; out[w, 3] = t; out[w, 4] = cnt; out[w, 5] = oy
     return out
 
 
-def cross_plans(n, own_dir, tol=0.0, lo_off=0.8, cut_step=0.5, nout=8, deadline=None, win=1.01):
+def cross_plans(n, own_dir, tol=0.0, lo_off=0.8, cut_step=0.5, nout=8, deadline=None, win=1.01, ostep=2, omax=0):
     """[(side, a, ka, ca, b, kb, cb, t, count)]: left of dihedral_ka(own a) cut at ca joined to the right
     of dihedral_kb(own b) cut at cb, shifted by t, with count >= n and side < own(n) + tol"""
     Ln = own_L(own_dir, n)
@@ -366,7 +374,7 @@ def cross_plans(n, own_dir, tol=0.0, lo_off=0.8, cut_step=0.5, nout=8, deadline=
         Lm = own_L(own_dir, m)
         if Ln - lo_off < Lm < Scap:
             sizes.append(m)
-    nb = int(math.ceil((Scap + 0.5) / DY))
+    nb = int(math.ceil((Scap + 0.5) / DY)) + omax
     env = {}
 
     def get(m, k):
@@ -390,21 +398,23 @@ def cross_plans(n, own_dir, tol=0.0, lo_off=0.8, cut_step=0.5, nout=8, deadline=
                     continue
                 for kb in range(8):
                     QB, Lb, cutsB, _, LB, cB = get(b, kb)
-                    o = np.full((nout, 5), np.inf)
-                    best_joins(RA, cA, max(La, Lb), La, LB, cB, len(QB), Lb, n, Scap, o, nout, cutsA, cutsB, win)
-                    for S, i, j, t, cnt in o:
+                    o = np.full((nout, 6), np.inf)
+                    best_joins(RA, cA, max(La, Lb), La, LB, cB, len(QB), Lb, n, Scap, o, nout, cutsA, cutsB, win,
+                               ostep, omax)
+                    for S, i, j, t, cnt, oy in o:
                         if np.isfinite(S) and not (a == b and ka == kb and abs(cutsA[int(i)] - cutsB[int(j)]) < 1e-9):
                             plans_.append((float(S), a, ka, float(cutsA[int(i)]), b, kb, float(cutsB[int(j)]),
-                                           float(t), int(cnt)))
+                                           float(t), int(cnt), float(oy)))
     plans_.sort()
     return plans_, env
 
 
 def cross_build(plan, env, n):
-    S, a, ka, ca, b, kb, cb, t, cnt = plan
+    S, a, ka, ca, b, kb, cb, t, cnt = plan[:9]
+    oy = plan[9] if len(plan) > 9 else 0.0
     QA = env[(a, ka)][0]; QB = env[(b, kb)][0]
     left = QA[QA[:, 0] < ca]
-    right = QB[QB[:, 0] >= cb].copy(); right[:, 0] += t
+    right = QB[QB[:, 0] >= cb].copy(); right[:, 0] += t; right[:, 1] += oy
     X = np.vstack([left, right])
     if len(X) > n:          # surplus: drop squares nearest the top-right corner
         far = np.maximum(X[:, 0], X[:, 1]) + 1e-3 * (X[:, 0] + X[:, 1])
