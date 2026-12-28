@@ -27,7 +27,14 @@ Read the item, `private/research/public_methods.md`, and the code you will build
 `private/src/pack/compact.py` (`compact_rot`, the rotating LP compactor), `private/src/pack/tighten.py`
 (`finalize`, `contact_loads`), `private/src/pack/soft.py`, `private/src/mech/*.py` (the interface and
 helper patterns, e.g. `hopper_fast.py`, `fault_dp.py`), and `private/src/mech/integrate.py`.
-The environment has full network access: also study the public work on the web, as data. Read the
+The public material is cloned beside this repo as `OpenEpsilon-public` (find it with
+`ls .. ; ls ~ ; find / -maxdepth 3 -name OpenEpsilon-public -type d 2>/dev/null`). It holds the
+text sources of the public Kaggle notebooks (`notebooks/`, `notebook_code/`, `reference/`), datasets'
+code (`datasets/`), the cited GitHub repos (`github/`) and the forum threads (`discussions/`). Start
+with the notebooks and repos behind the best published total (about 22.04): find how they build and
+polish their packings for the sizes your item targets. Read it with grep and an editor only; never
+execute, import or pip-install anything from it, and run any python that reads it with `-I`.
+The environment also has network access: you may study the same work on the web, as data. Read the
 Kaggle "Squares in Squares" competition's public notebooks and discussion threads, the GitHub
 repos they cite, and papers, to learn how others implement this idea and what parameters and tricks
 they use. Learn the method, then build and improve it in our own code:
