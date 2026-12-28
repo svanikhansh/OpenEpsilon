@@ -1,6 +1,8 @@
+"""Diagnostic driver: run mech.tilted_lattice on a list of sizes (4 procs), log candidate side vs ours, save wins via integrate.accept.
+usage: python3 private/src/mech/tilted_lattice_scan.py SECS n1,n2,... SEED"""
 import os, sys, json, math, time
 os.environ.setdefault('NUMBA_NUM_THREADS','1')
-sys.path.insert(0,'/home/user/OpenEpsilon/private/src')
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import warnings; warnings.filterwarnings('ignore')
 def job(a):
     n,secs,seed=a
@@ -18,4 +20,4 @@ if __name__=='__main__':
     with Pool(4) as p:
         for r in p.imap_unordered(job,[(n,secs,seed+i) for i,n in enumerate(ns)]):
             print(json.dumps(r),flush=True)
-            open('/home/user/OpenEpsilon/private/cloud/tilted_lattice_scan.jsonl','a').write(json.dumps(r)+'\n')
+            open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'cloud', 'tilted_lattice_scan.jsonl'),'a').write(json.dumps(r)+'\n')
