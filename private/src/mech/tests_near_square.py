@@ -18,6 +18,9 @@ def test_gadget():
     X = ns.build(4, 6, 0.64, 3, 3, math.pi / 4)
     assert len(X) >= 25 and min_sep(X)[0] > -1e-12, (len(X), min_sep(X))
     assert side(X) <= 6.64 + 1e-9
+    # chamfered block: 4 x 4 at 45 deg with one corner cell cut, 27 squares in a 5 x 5 window at f ~ 0.828
+    X = ns.build_c(5, 5, 0.8285, 4, 3, math.pi / 4, (1, 0, 0, 0))
+    assert len(X) >= 27 and min_sep(X)[0] > -1e-12 and side(X) <= 5.8285 + 1e-9, (len(X), min_sep(X))
 
 
 if __name__ == '__main__':

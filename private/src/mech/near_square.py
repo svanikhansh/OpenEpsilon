@@ -52,6 +52,7 @@ WG = 14              # gadget window sides 1..WG
 CACHE_DIR = os.environ.get('NEAR_SQUARE_CACHE', '/tmp/near_square_cache')
 SYN0 = 100000        # synthetic donor ids start here
 VERSION = 3
+CWG = 14             # chamfered-block windows up to this side
 GMAX = 24            # run() uses every cached window up to this side
 
 
@@ -350,9 +351,10 @@ def augmented_table(own_dir):
     if key in _AUG:
         return _AUG[key]
     ftab = ftab.copy(); src = src.copy(); Xo = dict(Xo)
-    gl = gadget_list(wg=GMAX, build=False)
-    for i, (w, h, dm, f, a, b, th) in enumerate(gl):
-        X = build(w, h, f, a, b, th)
+    gl = gadget_list(wg=GMAX, build=False) + chamfer_list(build=False)
+    for i, g in enumerate(gl):
+        w, h, dm, f, a, b, th = g[:7]
+        X = build(w, h, f, a, b, th) if len(g) == 7 else build_c(w, h, f, a, b, th, g[7:])
         if X is None or len(X) < w * h + dm:
             continue
         d = SYN0 + i
@@ -385,4 +387,292 @@ def run(n: int, seconds: float, seed: int, own_dir: str):
             Z, Lz = compact_rot(X, iters=int(min(400, max(10, 2 * left))), time_limit=0.5 * left)
             if Lz < L - 1e-12:
                 out.append((n, Z))
+    return out
+
+
+# ------------------------------------------------------------------- chamfered blocks (corner cells cut)
+# A block of a x b lattice cells with a staircase of depth c_k removed at each corner k (cells with
+# i + j < c_0 at (0, 0), (a-1-i) + j < c_1 at (a, 0), (a-1-i) + (b-1-j) < c_2 at (a, b), i + (b-1-j) < c_3
+# at (0, b)). Its convex hull is the rectangle with each corner replaced by a 45-degree chamfer (in lattice
+# coordinates) and all removed cells lie outside that hull, so the rows are split by the hull's slab
+# extent (conservative). Placement is by the hull's bounding-box lower-left corner (bx, by).
+CUTS = ((1, 0, 0, 0), (1, 0, 1, 0), (0, 1, 0, 1), (1, 1, 0, 0), (1, 1, 1, 1), (2, 0, 0, 0), (2, 0, 2, 0),
+        (2, 2, 2, 2), (1, 0, 0, 1), (2, 1, 2, 1), (3, 0, 0, 0), (3, 0, 3, 0))
+
+
+@njit(cache=True)
+def _poly0(a, b, th, c0, c1, c2, c3):
+    """hull vertices (ccw) of the chamfered block rotated by th, shifted to bbox min (0, 0)"""
+    p = 1.0 + 2e-9
+    lx = np.empty(8); ly = np.empty(8); m = 0
+    # lattice-coordinate hull, ccw from the (0,0) corner
+    if c0 > 0:
+        lx[m] = 0.0; ly[m] = c0; m += 1
+        lx[m] = c0; ly[m] = 0.0; m += 1
+    else:
+        lx[m] = 0.0; ly[m] = 0.0; m += 1
+    if c1 > 0:
+        lx[m] = a - c1; ly[m] = 0.0; m += 1
+        lx[m] = a; ly[m] = c1; m += 1
+    else:
+        lx[m] = a; ly[m] = 0.0; m += 1
+    if c2 > 0:
+        lx[m] = a; ly[m] = b - c2; m += 1
+        lx[m] = a - c2; ly[m] = b; m += 1
+    else:
+        lx[m] = a; ly[m] = b; m += 1
+    if c3 > 0:
+        lx[m] = c3; ly[m] = b; m += 1
+        lx[m] = 0.0; ly[m] = b - c3; m += 1
+    else:
+        lx[m] = 0.0; ly[m] = b; m += 1
+    c = math.cos(th); s = math.sin(th)
+    vx = np.empty(m); vy = np.empty(m)
+    for i in range(m):
+        vx[i] = (lx[i] * c - ly[i] * s) * p
+        vy[i] = (lx[i] * s + ly[i] * c) * p
+    mx = vx.min(); my = vy.min()
+    for i in range(m):
+        vx[i] -= mx; vy[i] -= my
+    return vx, vy, -mx, -my                     # (-mx, -my): lattice origin in the shifted frame
+
+
+@njit(cache=True)
+def _pext(vx, vy, y0, y1):
+    lo = 1e18; hi = -1e18
+    n = len(vx)
+    for i in range(n):
+        j = (i + 1) % n
+        xa = vx[i]; ya = vy[i]; xb = vx[j]; yb = vy[j]
+        if ya > yb:
+            xa, xb = xb, xa
+            ya, yb = yb, ya
+        if yb < y0 or ya > y1:
+            continue
+        dy = yb - ya
+        if dy < 1e-15:
+            lo = min(lo, xa, xb); hi = max(hi, xa, xb)
+            continue
+        t0 = max(0.0, (y0 - ya) / dy)
+        t1 = min(1.0, (y1 - ya) / dy)
+        x0 = xa + t0 * (xb - xa)
+        x1 = xa + t1 * (xb - xa)
+        lo = min(lo, x0, x1); hi = max(hi, x0, x1)
+    return lo <= hi, lo, hi
+
+
+@njit(cache=True)
+def _levels_p(f, vx0, vy0, by, E, j0, nloc, lev, nlev, hit, lo0, hi0):
+    tol = 1e-9
+    vy = vy0 + by
+    tmp = np.empty(MAXLV)
+    for r in range(nloc):
+        j = j0 + r
+        m = 0
+        for q in range(E + 1):
+            tmp[m] = f * q / E; m += 1
+        for i in range(len(vy)):
+            for e in (vy[i] - j - 1.0 - 2 * tol, vy[i] - j + 2 * tol):
+                if e > 0.0 and e < f and m < MAXLV:
+                    tmp[m] = e; m += 1
+        srt = np.sort(tmp[:m])
+        k = 0
+        for t in range(m):
+            if k == 0 or srt[t] > lev[r, k - 1] + 1e-13:
+                lev[r, k] = srt[t]; k += 1
+        nlev[r] = k
+        for q in range(k):
+            y0 = j + lev[r, q]
+            hh, l, u = _pext(vx0, vy, y0 - tol, y0 + 1.0 + tol)
+            hit[r, q] = hh; lo0[r, q] = l; hi0[r, q] = u
+
+
+@njit(cache=True)
+def _best_count_c(w, h, f, a, b, th, c0, c1, c2, c3, E, Ny):
+    """as _best_count for the chamfered block; returns (count, bx, by)"""
+    tol = 1e-9
+    vx0, vy0, ox, oy = _poly0(a, b, th, c0, c1, c2, c3)
+    bw = vx0.max(); bh = vy0.max()
+    ncell = a * b - (c0 * (c0 + 1) + c1 * (c1 + 1) + c2 * (c2 + 1) + c3 * (c3 + 1)) // 2
+    W = w + f; H = h + f
+    bxmin = tol; bxmax = W - bw - tol; bymax = H - bh - tol
+    if bxmax < bxmin or bymax < tol:
+        return -1, 0.0, 0.0
+    span = bymax - tol
+    nyg = max(2, int(Ny * max(span, 0.05)) + 1)
+    nv = len(vy0)
+    pys = np.empty(nyg + 4 * nv * (int(span) + 2))
+    m = 0
+    for k in range(nyg):
+        pys[m] = tol + span * k / (nyg - 1); m += 1
+    for i in range(nv):
+        for off in (2 * tol, f + 2 * tol, -2 * tol, f - 2 * tol):
+            v = off - vy0[i]
+            v = v - math.floor(v)
+            while v <= tol + span:
+                if v >= tol and m < len(pys):
+                    pys[m] = v; m += 1
+                v += 1.0
+    lev = np.zeros((h + 2, MAXLV)); nlev = np.zeros(h + 2, np.int64)
+    hit = np.zeros((h + 2, MAXLV), np.bool_); lo0 = np.zeros((h + 2, MAXLV)); hi0 = np.zeros((h + 2, MAXLV))
+    choice = np.zeros(h + 2, np.int64)
+    best = -1; bbx = 0.0; bby = 0.0
+    for t in range(m):
+        by = pys[t]
+        j0 = max(0, int(math.ceil(by - 1.0 - f - 2 * tol)))
+        j1 = min(h - 1, int(math.floor(by + bh + 2 * tol)))
+        nloc = j1 - j0 + 1
+        if nloc <= 0:
+            continue
+        _levels_p(f, vx0, vy0, by, E, j0, nloc, lev, nlev, hit, lo0, hi0)
+        base = w * (h - nloc) + ncell
+        cand = np.empty(1 + nloc * MAXLV)
+        nc = 0
+        cand[nc] = bxmin; nc += 1
+        top = min(bxmax, bxmin + 1.0)
+        for r in range(nloc):
+            for q in range(nlev[r]):
+                if hit[r, q]:
+                    x = math.ceil(bxmin + lo0[r, q] - tol) + tol - lo0[r, q] + 1e-12
+                    if x < bxmin:
+                        x += 1.0
+                    if x <= top:
+                        cand[nc] = x; nc += 1
+        for k in range(nc):
+            tot = base + _dp(W, w, cand[k], nloc, lev, nlev, hit, lo0, hi0, choice)
+            if tot > best:
+                best = tot; bbx = cand[k]; bby = by
+    return best, bbx, bby
+
+
+def build_c(w, h, f, a, b, th, cuts, E=8, Ny=40):
+    c0, c1, c2, c3 = cuts
+    cnt, bx, by = _best_count_c(w, h, f, a, b, th, c0, c1, c2, c3, E, Ny)
+    if cnt < 0:
+        return None
+    tol = TOL
+    vx0, vy0, ox, oy = _poly0(a, b, th, c0, c1, c2, c3)
+    bh = vy0.max()
+    W = w + f
+    j0 = max(0, int(math.ceil(by - 1.0 - f - 2 * tol)))
+    j1 = min(h - 1, int(math.floor(by + bh + 2 * tol)))
+    nloc = j1 - j0 + 1
+    lev = np.zeros((h + 2, MAXLV)); nlev = np.zeros(h + 2, np.int64)
+    hit = np.zeros((h + 2, MAXLV), np.bool_); lo0 = np.zeros((h + 2, MAXLV)); hi0 = np.zeros((h + 2, MAXLV))
+    choice = np.zeros(h + 2, np.int64)
+    _levels_p(f, vx0, vy0, by, E, j0, nloc, lev, nlev, hit, lo0, hi0)
+    _dp(W, w, bx, nloc, lev, nlev, hit, lo0, hi0, choice)
+    c, s = math.cos(th), math.sin(th)
+    u = np.array([c, s]); v = np.array([-s, c]); P = np.array([bx + ox, by + oy])
+    sq = []
+    for i in range(a):
+        for j in range(b):
+            if i + j < c0 or (a - 1 - i) + j < c1 or (a - 1 - i) + (b - 1 - j) < c2 or i + (b - 1 - j) < c3:
+                continue
+            q = P + (i + 0.5) * PITCH * u + (j + 0.5) * PITCH * v
+            sq.append((q[0], q[1], th))
+    for j in range(h):
+        if j < j0:
+            y0, hh, l, r = float(j), False, 0.0, 0.0
+        elif j > j1:
+            y0, hh, l, r = j + f, False, 0.0, 0.0
+        else:
+            q = choice[j - j0]
+            y0 = j + lev[j - j0, q]
+            hh = bool(hit[j - j0, q]); l = lo0[j - j0, q] + bx; r = hi0[j - j0, q] + bx
+        if not hh:
+            for k in range(w):
+                sq.append((k + 0.5, y0 + 0.5, 0.0))
+        else:
+            nl = max(0, math.floor(l - tol)); nr = max(0, math.floor(W - r - tol))
+            for k in range(nl):
+                sq.append((k + 0.5, y0 + 0.5, 0.0))
+            for k in range(nr):
+                sq.append((W - 0.5 - k, y0 + 0.5, 0.0))
+    X = np.array(sq, float)
+    assert len(X) == cnt, (len(X), cnt)
+    return X
+
+
+def min_f_c(w, h, a, b, th, cuts, dm, E=6, Ny=16, iters=22, fhi=0.999):
+    need = w * h + dm
+    if _best_count_c(w, h, fhi, a, b, th, *cuts, E, Ny)[0] < need:
+        return None
+    lo, hi = 0.0, fhi
+    for _ in range(iters):
+        mid = 0.5 * (lo + hi)
+        if _best_count_c(w, h, mid, a, b, th, *cuts, E, Ny)[0] >= need:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+def _gadget_job_c(args):
+    """chamfered-block gadgets for one window: (w, h, dm, f, a, b, th, c0, c1, c2, c3)"""
+    w, h, nth = args
+    best = {}
+    for th in _angles(nth):
+        for cuts in CUTS:
+            for a in range(3, w + 3):
+                for b in range(3, h + 3):
+                    if max(cuts[0] + cuts[1], cuts[2] + cuts[3]) >= a or max(cuts[0] + cuts[3], cuts[1] + cuts[2]) >= b:
+                        continue
+                    vx0, vy0, _, _ = _poly0(a, b, th, *cuts)
+                    bw, bhh = vx0.max(), vy0.max()
+                    if bw > w + 0.999 or bhh > h + 0.999 or bw < w - 2.0 or bhh < h - 2.0:
+                        continue
+                    cmax = _best_count_c(w, h, 0.999, a, b, th, *cuts, 6, 16)[0]
+                    for dm in range(1, cmax - w * h + 1):
+                        cur = best.get(dm, (0.999,))[0]
+                        f = min_f_c(w, h, a, b, th, cuts, dm, fhi=min(0.999, cur + 0.03), iters=16)
+                        if f is not None and f < cur:
+                            best[dm] = (f, a, b, th, cuts)
+    out = []
+    for dm, (f, a, b, th, cuts) in sorted(best.items()):
+        fb = min_f_c(w, h, a, b, th, cuts, dm, E=10, Ny=40, iters=30, fhi=min(0.999, f + 0.03)) or 0.999
+        step = 0.02
+        while step > 1e-6:
+            moved = False
+            for d in (-step, step):
+                t2 = th + d
+                if not 0.0 < t2 < math.pi / 2:
+                    continue
+                f2 = min_f_c(w, h, a, b, t2, cuts, dm, E=10, Ny=40, iters=30, fhi=fb)
+                if f2 is not None and f2 < fb - 1e-13:
+                    fb, th, moved = f2, t2, True
+                    break
+            if not moved:
+                step *= 0.4
+        if fb < 0.999:
+            out.append((w, h, dm, fb, a, b, th) + tuple(cuts))
+    return out
+
+
+def _window_job_c(args):
+    w, h, nth = args
+    p = os.path.join(CACHE_DIR, f'cwin_v{VERSION}_{nth}', f'{w}x{h}.json')
+    if os.path.exists(p):
+        return [tuple(r) for r in json.load(open(p))]
+    r = _gadget_job_c(args)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + f'.{os.getpid()}.tmp'
+    json.dump(r, open(tmp, 'w')); os.replace(tmp, p)
+    return r
+
+
+def chamfer_list(wg=CWG, nth=16, procs=1, build=True, verbose=False):
+    jobs = [(w, h, nth) for w in range(2, wg + 1) for h in range(w, wg + 1)
+            if build or os.path.exists(os.path.join(CACHE_DIR, f'cwin_v{VERSION}_{nth}', f'{w}x{h}.json'))]
+    jobs.sort(key=lambda j: -j[0] * j[1])
+    t0 = time.time()
+    if procs > 1 and jobs:
+        from multiprocessing import Pool
+        with Pool(procs) as pool:
+            res = pool.map(_window_job_c, jobs, chunksize=1)
+    else:
+        res = [_window_job_c(j) for j in jobs]
+    out = [g for r in res for g in r]
+    if verbose:
+        print(f'near_square: {len(out)} chamfer gadgets ({len(jobs)} windows) in {time.time() - t0:.0f} s', flush=True)
     return out
