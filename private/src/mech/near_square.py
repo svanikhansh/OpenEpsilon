@@ -52,6 +52,7 @@ WG = 14              # gadget window sides 1..WG
 CACHE_DIR = os.environ.get('NEAR_SQUARE_CACHE', '/tmp/near_square_cache')
 SYN0 = 100000        # synthetic donor ids start here
 VERSION = 3
+GMAX = 24            # run() uses every cached window up to this side
 
 
 # ------------------------------------------------------------------------------------- rectangle count
@@ -295,26 +296,46 @@ def _gadget_job(args):
     return out
 
 
-def gadget_list(verbose=False, procs=1, nth=20):
-    """[(w, h, dm, f, a, b, th)] for windows 1..WG (w <= h; the 8 symmetries cover the rest), disk-cached"""
-    path = os.path.join(CACHE_DIR, f'gadgets_v{VERSION}_{WG}_{nth}.json')
-    if os.path.exists(path):
-        return [tuple(r) for r in json.load(open(path))]
-    jobs = [(w, h, nth) for w in range(1, WG + 1) for h in range(w, WG + 1)]
+def _window_path(w, h, nth):
+    return os.path.join(CACHE_DIR, f'win_v{VERSION}_{nth}', f'{w}x{h}.json')
+
+
+def _window_job(args):
+    """_gadget_job with a per-window disk cache (so the table can be extended window by window)"""
+    w, h, nth = args
+    p = _window_path(w, h, nth)
+    if os.path.exists(p):
+        return [tuple(r) for r in json.load(open(p))]
+    r = _gadget_job(args)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + f'.{os.getpid()}.tmp'
+    json.dump(r, open(tmp, 'w')); os.replace(tmp, p)
+    return r
+
+
+def gadget_list(verbose=False, procs=1, nth=20, wg=None, build=True):
+    """[(w, h, dm, f, a, b, th)] for windows w <= h <= wg (the 8 symmetries cover h < w); per-window
+    disk cache. With build=False only the cached windows are returned (run() never builds big windows)."""
+    wg = wg or int(os.environ.get('NEAR_SQUARE_WG', WG))
+    legacy = os.path.join(CACHE_DIR, f'gadgets_v{VERSION}_{WG}_{nth}.json')
+    have = {}
+    if os.path.exists(legacy):
+        for r in json.load(open(legacy)):
+            have.setdefault((r[0], r[1]), []).append(tuple(r))
+    jobs = [(w, h, nth) for w in range(1, wg + 1) for h in range(w, wg + 1)
+            if (w, h) not in have and (build or os.path.exists(_window_path(w, h, nth)))]
     jobs.sort(key=lambda j: -j[0] * j[1])
     t0 = time.time()
-    if procs > 1:
+    if procs > 1 and jobs:
         from multiprocessing import Pool
         with Pool(procs) as pool:
-            res = pool.map(_gadget_job, jobs, chunksize=1)
+            res = pool.map(_window_job, jobs, chunksize=1)
     else:
-        res = [_gadget_job(j) for j in jobs]
-    out = [g for r in res for g in r]
+        res = [_window_job(j) for j in jobs]
+    out = [g for v in have.values() for g in v] + [g for r in res for g in r]
     if verbose:
-        print(f'near_square: {len(out)} gadgets in {time.time() - t0:.0f} s', flush=True)
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    tmp = path + '.tmp'
-    json.dump(out, open(tmp, 'w')); os.replace(tmp, path)
+        print(f'near_square: {len(out)} gadgets ({len(jobs)} windows computed or loaded) in {time.time() - t0:.0f} s',
+              flush=True)
     return out
 
 
@@ -329,7 +350,7 @@ def augmented_table(own_dir):
     if key in _AUG:
         return _AUG[key]
     ftab = ftab.copy(); src = src.copy(); Xo = dict(Xo)
-    gl = gadget_list()
+    gl = gadget_list(wg=GMAX, build=False)
     for i, (w, h, dm, f, a, b, th) in enumerate(gl):
         X = build(w, h, f, a, b, th)
         if X is None or len(X) < w * h + dm:
