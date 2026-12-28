@@ -223,7 +223,9 @@ def polish(P, time_limit):
 
 
 def run(n, seconds, seed, own_dir):
-    """repeated trials: tightest rigid band seed at a random start side, one long slow pressure anneal
+    """(sampling ranges tuned on 118 logged trials at n 300-900: tau <= 0.15 and a start within 0.03 of the
+    seed side were best; pressure and noise mattered little)
+    repeated trials: tightest rigid band seed at a random start side, one long slow pressure anneal
     (about 1.2e8 / n steps, ~1 min), LP polish when the repaired side is within 0.01 of ours"""
     rng = np.random.default_rng(seed)
     t0 = time.time()
@@ -241,12 +243,12 @@ def run(n, seconds, seed, own_dir):
             break
         ts = time.time()
         tr = T_RANGES[[0, 2][k % 2]] if rng.random() < 0.8 else T_RANGES[1]; k += 1
-        sd = band_seed(n, Lown + rng.uniform(0.06, 0.16), rng, tr)
+        sd = band_seed(n, Lown + rng.uniform(0.04, 0.12), rng, tr)
         if sd is None:
             continue
         S, X, p = sd
-        prm = dict(t=round(float(p[0]), 3), dS=round(S - Lown, 3), up=round(float(rng.uniform(0.0, 0.1)), 3),
-                   tau=float(rng.choice([0.1, 0.2, 0.3])), mu=float(rng.choice([0.1, 0.2, 0.4])),
+        prm = dict(t=round(float(p[0]), 3), dS=round(S - Lown, 3), up=round(float(rng.uniform(0.0, 0.03)), 3),
+                   tau=float(rng.choice([0.05, 0.1, 0.15])), mu=float(rng.choice([0.1, 0.2, 0.4])),
                    nz=float(rng.choice([0.001, 0.002, 0.003])))
         P, L, E = relax_seed(X, S + prm['up'], rng, steps, tau_max=prm['tau'], mu=prm['mu'], noise=prm['nz'],
                              Lmin=Lown - 0.25)
