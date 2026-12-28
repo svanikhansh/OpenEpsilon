@@ -1,6 +1,6 @@
 # w2-family_opt: parametric family optimizer (own mechanism), n 300-1000
 
-Session 2026-12-28 03:35-06:3x UTC, branch `claude/w2-family_opt`. Module `private/src/mech/family_opt.py`,
+Session 2026-12-28 03:35-06:25 UTC, branch `claude/w2-family_opt`. Module `private/src/mech/family_opt.py`,
 tests `private/src/mech/tests_family_opt.py` (4 tests, about 8 s).
 
 ## What I studied
@@ -61,7 +61,25 @@ The maximum count C(S) the family reaches at side S, against our own side for th
   structures (two close angles that vary by 0.5-1 deg inside each family) look like relaxed layouts, not lattices.
 
 ## Runs (overnight.py --mech family_opt --ns 300-1000)
-RESULTS_TABLE
+Eight chunks ran to completion between 04:07 and 05:00 UTC: 68 jobs on the 68 sizes with the largest weighted gap
+in 300-1000, 120-240 s per job. All candidates were checked by integrate.accept (finalize, then the official check
+in both read modes).
+
+| n | our side before | best candidate (saved) | best published | verified | saved |
+|---|---|---|---|---|---|
+| 302 | 17.915740073 | 17.914213569 (= 16.5 + sqrt 2) | 17.870014 | yes (both modes) | yes, score -8.8e-5 |
+| 372 | 19.828427131 | 19.828427125 (= 17 + 2 sqrt 2, margin only) | 19.789 | yes | yes, gain about 1e-9 |
+| 66 other sizes | | none at S <= own + 0.003 | | | no |
+
+Chunk lines: chunk 1 (12 jobs) and chunks 3-8 gain 0; chunk 2 gain 0.000088 (n = 302). Own total 22.90009 -> 22.90000.
+
+**Runner problem (unresolved):** after chunk 8, the next 7 chunks (05:00-06:03) each hit the 590 s shell timeout
+without printing. A killed chunk does not save `state_family_opt.json`, so every retry ran the same 8 jobs
+(506, 342, 642, 552, 757, 702, 459, 703). Run by hand, one at a time, all 8 finish in 42-49 s at secs = 60, and
+n = 342 finishes in 175 s at secs = 240, so I could not reproduce the hang. Suspects: a compact_rot overrun inside the
+pool (seen before: 28 s for a 1 s limit), or a pool worker stuck at its seed. Fix before reuse: a hard per-job
+wall-clock limit in `run` (skip compact_rot when less than 60 s is left), and save the state pointer before
+the pool starts.
 
 ## Runtime per call
 - One `run(n, secs)`: search 0.7 * secs, then `compact_rot` on at most 2 layouts. Most calls find no layout at
