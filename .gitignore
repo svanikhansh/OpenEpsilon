@@ -17,3 +17,4 @@ __pycache__/
 /private/notebook/kernel_*/
 /private/site/.vercel/
 /private/cloud/.merged_*
+!/private/vendor/*/Cargo.lock
