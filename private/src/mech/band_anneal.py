@@ -255,4 +255,9 @@ def run(n, seconds, seed, own_dir):
         if Ly < best[0]:
             best = (Ly, Y)
         per = time.time() - ts if per is None else max(per, time.time() - ts)
+    lp = os.environ.get('BAND_ANNEAL_LOG')
+    if lp:
+        with open(lp, 'a') as f:
+            f.write(json.dumps(dict(n=n, seed=int(seed), own=Lown, best=best[0], trials=k - int(seed),
+                                    secs=round(time.time() - t0, 1))) + '\n')
     return [(n, best[1])] if best[1] is not None else []
