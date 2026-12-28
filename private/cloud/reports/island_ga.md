@@ -4,7 +4,7 @@
 - **43 sizes improved, own total 22.92663 -> 22.90507 after the last logged chunk (score gain 0.0216 over the 43 sizes,
   measured against origin/main).** All 43 packings were saved through `store.save_if_better` and re-checked
   afterwards with `verify.verify_packing` in both read modes: 43/43 pass.
-- 0 of them now match the best published side to 1e-6 (e.g. 29, 54).
+- 2 of them now match the best published side to 1e-6 (e.g. 29, 54).
 - Chunks: 15 (12 jobs each, 4 processes). Chunk 1 gained nothing because of a thread problem (see Limitations).
   Range 20-200 (the item's range): chunks 2-10, gain about 0.0174. Then 201-300 as an extension: chunks 11-15, gain about 0.0045.
   Chunks 7-10 on 20-200 gave about 1e-5 each: by then every 20-200 size with a gap had had 2-3 visits.
