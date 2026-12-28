@@ -369,7 +369,9 @@ def run(n: int, seconds: float, seed: int, own_dir: str, log=None, return_stats=
                 continue
             P0, L0, (src, op, fix, tfix) = st
             nz = 0.015 * 8.0 * float(rng.choice([0.04, 0.1, 0.15, 0.4]))
-            P, L = sym_run(P0, L0, src, op, fix, tfix, 1.0, nC, nM, nS, 0.16, nz, sd, 0.04, 0.85)
+            f = float(rng.choice([1.0, 2.0]))      # round 2: also sample slower quenches
+            P, L = sym_run(P0, L0, src, op, fix, tfix, 1.0, int(f * nC), int(f * nM), int(f * nS),
+                           0.16, nz, sd, 0.04, 0.85)
             tag = f'c-{g}'
             stats['cold'] += 1
         X, Lr = _legal(P)
