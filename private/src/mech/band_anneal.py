@@ -234,6 +234,7 @@ def run(n, seconds, seed, own_dir):
     k = int(seed)
     steps = int(min(400000, max(60000, 1.2e8 / n)))
     per = None
+    trials = []
     while True:
         el = time.time() - t0
         if el > seconds or (per is not None and el + per > seconds * 1.1):
@@ -244,9 +245,11 @@ def run(n, seconds, seed, own_dir):
         if sd is None:
             continue
         S, X, p = sd
-        P, L, E = relax_seed(X, S + rng.uniform(0.0, 0.1), rng, steps,
-                             tau_max=float(rng.choice([0.1, 0.2, 0.3])), mu=float(rng.choice([0.1, 0.2, 0.4])),
-                             noise=float(rng.choice([0.001, 0.002, 0.003])), Lmin=Lown - 0.25)
+        prm = dict(t=round(float(p[0]), 3), dS=round(S - Lown, 3), up=round(float(rng.uniform(0.0, 0.1)), 3),
+                   tau=float(rng.choice([0.1, 0.2, 0.3])), mu=float(rng.choice([0.1, 0.2, 0.4])),
+                   nz=float(rng.choice([0.001, 0.002, 0.003])))
+        P, L, E = relax_seed(X, S + prm['up'], rng, steps, tau_max=prm['tau'], mu=prm['mu'], noise=prm['nz'],
+                             Lmin=Lown - 0.25)
         pre = box(scale_to_margin(P, 0.0))[0]
         if pre < Lown + 0.01:
             Y, Ly = polish(P, 90.0)
@@ -254,10 +257,11 @@ def run(n, seconds, seed, own_dir):
             Y, Ly = P, pre
         if Ly < best[0]:
             best = (Ly, Y)
+        prm.update(pre=round(pre - Lown, 5), fin=round(Ly - Lown, 5)); trials.append(prm)
         per = time.time() - ts if per is None else max(per, time.time() - ts)
     lp = os.environ.get('BAND_ANNEAL_LOG')
     if lp:
         with open(lp, 'a') as f:
-            f.write(json.dumps(dict(n=n, seed=int(seed), own=Lown, best=best[0], trials=k - int(seed),
+            f.write(json.dumps(dict(n=n, seed=int(seed), own=Lown, best=best[0], trials=trials,
                                     secs=round(time.time() - t0, 1))) + '\n')
     return [(n, best[1])] if best[1] is not None else []
