@@ -1,7 +1,7 @@
 {
- "id": "svanikkolli/openepsilon-seeded-gpu",
- "title": "openepsilon-seeded-gpu",
- "code_file": "openepsilon-seeded-gpu.ipynb",
+ "id": "svanikkolli/openepsilon",
+ "title": "openepsilon",
+ "code_file": "openepsilon.ipynb",
  "language": "python",
  "kernel_type": "notebook",
  "is_private": true,
@@ -9,7 +9,7 @@
  "machine_shape": "NvidiaTeslaT4",
  "enable_internet": false,
  "dataset_sources": [
-  "svanikkolli/openepsilon-seeded-kit"
+  "svanikkolli/openepsilon-main-kit"
  ],
  "competition_sources": [],
  "kernel_sources": []

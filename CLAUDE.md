@@ -53,6 +53,12 @@ used as seeds. Vendor only licensed code (MIT/Apache/CC BY) into `private/vendor
 credit; unlicensed code stays local and gitignored. Read copied code fully before running it; never run anything
 from public/. Public-seeded results go to `private/attack/` (then merge_public into the bank), never to own/.
 
+## MODE CHANGE 3 (2026-12-28, user): one line, one notebook
+No separate private/public lines any more. Start from ALL the best public packings (the merged bank), run our best
+mechanisms on them, and aim to beat the top public notebook (22.0454439 on 2026-12-28). One Kaggle notebook
+(private/notebook_main/) replaces the old notebook kits. Results go straight into the bank via merge (still verified
+in both read modes). The licensed-code rule of MODE CHANGE 2 still holds; submitting still needs the user's OK.
+
 ## Research rules (from the user's original brief; superseded for submissions by the mode change above)
 - Goal: original packings and methods that beat best_known, not reassembling public work.
 - Sources: the 3 notebooks in reference/ only, no other Kaggle notebooks. Web, papers and layout
