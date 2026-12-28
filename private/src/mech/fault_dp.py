@@ -29,9 +29,14 @@ The extraction, the tip classes, the DP and the composition are our own implemen
 Expected use: n = K^2 + D with K = floor(own side) (also tried K - 1), every n with non-integer own side.
 It generalises our border-growth closure (a single gadget = a whole own donor) to chains of corner crops,
 so it pays mostly where several small dense gadgets fit along the diagonal (D small or medium relative
-to K). Cost per call: the donor table is built once per process (numba, ~1-2 min over 1000 own packings,
-cached in memory and on disk under the scratch dir keyed by the own sides); after that a call is
-~10 ms of DP plus compact_rot for the remaining budget. Single process.
+to K). Cost per call: the donor table is built once per process (numba, ~60 s over 1000 own packings,
+cached in memory and on disk under FAULT_DP_CACHE keyed by the own sides); after that a call is ~0.05-0.5 s
+of DP (binary search over f) plus one compact_rot for the remaining budget (it can overshoot by ~15% at
+n ~ 600). Single process.
+Test (2026-12-27, own as of then): the raw composition beat our own side on 402 of 999 sizes, all 402
+verified after pack.tighten.finalize (official metric, both read modes), score gain -0.4485 in total.
+Most wins are chains of the 5-in-(2 + 1/sqrt 2) gadget (side K + 0.7071, the classical k^2 + j family);
+the rest use crops of larger own donors (e.g. n = 600 from two 5x18 crops of own n = 808).
 """
 import hashlib
 import json
@@ -383,7 +388,9 @@ def run(n: int, seconds: float, seed: int, own_dir: str):
         left = seconds - (time.time() - t0)
         if k == 0 and left > 2.0:                # compact_rot overshoots its limit by its polish phase
             from pack.compact import compact_rot
-            Z, Lz = compact_rot(X, iters=400, time_limit=0.5 * left)
+            # compact_rot runs up to iters + 40 iterations when its polish cannot reach zero overlap
+            # (finalize repairs that); bound iters so the call stays near the budget
+            Z, Lz = compact_rot(X, iters=int(min(400, max(10, 2 * left))), time_limit=0.5 * left)
             if Lz < L - 1e-12:
                 out.append((n, Z))
     return out

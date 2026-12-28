@@ -340,7 +340,7 @@ def run(n, seconds, seed, own_dir):
     from pack.compact import compact_rot, side, true_min_slack
     from pack.tighten import finalize
     t0 = time.time()
-    rng = np.random.default_rng(seed)
+    del seed  # the scan is deterministic
     K = int(math.isqrt(n))
     if K * K == n or K < 3:
         return []
@@ -356,8 +356,7 @@ def run(n, seconds, seed, own_dir):
         return []
     # keep the best few distinct (a, b) and refine them
     top, seen = [], set()
-    order = list(range(len(cfgs)))
-    for i in order:
+    for i in range(len(cfgs)):
         S, a, b, th = cfgs[i]
         key = (a, b)
         if key in seen:

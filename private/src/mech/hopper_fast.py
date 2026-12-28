@@ -196,10 +196,10 @@ def moved_ok(Q, moved, L, tol=1e-7):
 
 
 class FastHopper:
-    def __init__(self, X, seed=0, r=0.02, rt=0.01, pred_tol=1e-7, compact_secs=20.0):
-        self.rng = np.random.default_rng(seed)
+    def __init__(self, X, seed=0, r=0.02, rt=0.01, pred_tol=1e-7, compact_secs=20.0, wide=8.0):
+        self.rng = np.random.default_rng(seed); self.wide = wide
         self.r, self.rt, self.pred_tol, self.compact_secs = r, rt, pred_tol, compact_secs
-        self.stats = dict(trials=0, cluster=0, relaxed=0, local_pass=0, global_pass=0, compactions=0, wins=0,
+        self.stats = dict(trials=0, cluster=0, relaxed=0, local_pass=0, wide_pass=0, global_pass=0, compactions=0, wins=0,
                           t_relax=0.0, t_local=0.0, t_global=0.0, t_compact=0.0, t_reset=0.0)
         self.reset(X)
 
@@ -257,6 +257,15 @@ class FastHopper:
         if not (v < self.M.v0 - self.pred_tol):
             return False
         st['local_pass'] += 1
+        # second, wider window (~2-3x squares): a tighter bound for ~3x the cost of the first, still << global LP
+        t = time.time()
+        c0 = Q[sub, :2].mean(0)
+        S2 = np.where(np.hypot(Q[:, 0] - c0[0], Q[:, 1] - c0[1]) < self.wide)[0]
+        v2, _ = self.M.bound(Q, np.union1d(S2, sub))
+        st['t_local'] += time.time() - t
+        if not (v2 < self.M.v0 - self.pred_tol):
+            return False
+        st['wide_pass'] += 1
         t = time.time()
         vg = global_value(Q, self.L, self.r, self.rt)
         st['t_global'] += time.time() - t

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methods · OpenEpsilon</title>
+<meta name="description" content="The search pipeline and every mechanism with its measured gain.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght,GRAD@17..18,400..700,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<nav><div class="wrap"><a class="mark" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="5" width="9" height="9" rx="1" fill="#abc4ff" stroke="#000" stroke-width="1.2" transform="rotate(-18 13.5 9.5)"/></svg><span>OpenEpsilon</span></a>
+<div class="pages"><a href="index.html">Overview</a><a href="packings.html">Packings</a><a href="score.html">Score</a><a href="methods.html" aria-current="page">Methods</a></div></div></nav>
+<header class="head"><div class="wrap">
+<h1>Methods</h1>
+<p>Ideas from papers and public notes, each credited, rewritten in our own code. Nothing public is used as a packing.</p>
+<div class="toc"><a href="#pipeline">Pipeline</a><a href="#impact">Impact</a><a href="#mechanisms">Mechanisms</a><a href="#rules">Rules</a></div>
+</div></header>
+<section class="band" id="pipeline"><div class="wrap">
+<h2>The pipeline</h2>
+<p class="sub">Every stage starts from our own packings and keeps a size only if the official check passes and the side shrinks.</p>
+<div class="flow">
+<div class="node"><em>Stage A</em><b>30</b><h3>Guillotine layouts</h3><span>grids and tilted strips by dynamic programming</span></div>
+<div class="node"><em>Stage B</em><b>69+</b><h3>Size transfer</h3><span>border growth and deletion between sizes</span></div>
+<div class="node live"><em>Fan-out</em><b>400+</b><h3>Seven mechanisms</h3><span>built in parallel, results being stored</span></div>
+<div class="node"><em>Stage C</em><b>2 × T4</b><h3>GPU search</h3><span>soft-to-rigid multistart in a private notebook</span></div>
+</div>
+</div></section>
+<section class="band" id="impact"><div class="wrap">
+<h2>What each mechanism gained</h2>
+<p class="sub">Sizes improved against score gained, both on log scales, as measured in each mechanism's own tests. Gains overlap where two mechanisms improve the same size.</p>
+<div class="panel chart"><svg id="bubbles" style="height:420px" role="img" aria-label="Sizes improved and score gained per mechanism"></svg><div class="tip" id="btip"></div></div>
+</div></section>
+<section class="band" id="mechanisms"><div class="wrap">
+<h2>Mechanisms</h2>
+<div class="tiles" id="mech"></div>
+</div></section>
+<section class="band" id="rules"><div class="wrap">
+<h2>Rules we keep</h2>
+<div class="rules">
+<div><b>2 modes</b><span>Every packing passes the official metric, read as text and as floats.</span></div>
+<div><b>1e-12</b><span>The smallest gap allowed between any two squares.</span></div>
+<div><b>0</b><span>Public packings or public code in the own pipeline.</span></div>
+</div>
+<h3 style="margin-top:40px">Tried and dropped</h3>
+<div class="chipsrow"><span>Rigid bodies block compaction</span><span>L-shaped bands lose to straight cuts</span><span>Diagonal bands end 0.01 short</span><span>Warm-started LPs stall</span><span>Upright refill is always short</span><span>Holes never fit one more square</span></div>
+</div></section>
+<footer><div class="wrap"><div><div class="links"><a href="index.html">Overview</a><a href="packings.html">Packings</a><a href="score.html">Score</a><a href="methods.html">Methods</a><a href="https://github.com/svanikhansh/OpenEpsilon">Source on GitHub</a></div>
+<p class="fine">OpenEpsilon, research on the Kaggle Squares in Squares competition. Every packing is our own code's output, checked with the official metric.</p></div>
+<p class="fine">Snapshot of 27 December 2026</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
+<script src="assets/data.js"></script><script src="assets/meta.js"></script><script src="assets/app.js"></script>
+</body></html>
