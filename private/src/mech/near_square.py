@@ -351,7 +351,11 @@ def augmented_table(own_dir):
     if key in _AUG:
         return _AUG[key]
     ftab = ftab.copy(); src = src.copy(); Xo = dict(Xo)
-    gl = gadget_list(wg=GMAX, build=False) + chamfer_list(build=False)
+    gl = gadget_list(wg=GMAX, build=False) + gadget_list(nth=40, wg=GMAX, build=False) + chamfer_list(build=False) + chamfer_list(nth=40, build=False)
+    repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'near_square_gadgets.json')
+    if os.path.exists(repo):                     # the committed table (so a fresh machine needs no build)
+        gl += [tuple(r) for r in json.load(open(repo))]
+    gl = sorted(set(tuple(g) for g in gl))
     for i, g in enumerate(gl):
         w, h, dm, f, a, b, th = g[:7]
         X = build(w, h, f, a, b, th) if len(g) == 7 else build_c(w, h, f, a, b, th, g[7:])
