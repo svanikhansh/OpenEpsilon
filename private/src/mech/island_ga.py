@@ -49,6 +49,8 @@ from mech.basin_hop import _own, _deletion_seed, _loads
 E_FREE = 1e-22
 E_TRY = 1e-7
 DELTAS = (5e-4, 2e-3, 6e-3, 2e-2)
+DELTAS_WIDE = (3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 6e-2)
+DIVERSE = True
 
 
 @njit(cache=True)
@@ -299,7 +301,14 @@ def run(n: int, seconds: float, seed: int, own_dir: str, log=None, return_stats=
                         log(f'  island {k} d={isl.delta:.0e} near-free find {Lbest:.9f} E {isl.last_try:.1e} {time.time() - t0:.0f}s')
             if isl.kids - isl.last_gain > stall:    # stalled: restart from the global best
                 stats['restarts'] += 1
-                isl.__init__(best, Lbest, DELTAS[int(rng.integers(len(DELTAS)))], pop, rng, 0.0)
+                if DIVERSE:
+                    # diversity: restart from the best with a random shake, or from a seed, at a random offset
+                    u = rng.random()
+                    Xr = best if u < 0.6 else seeds[int(rng.integers(len(seeds)))][1]
+                    sh = 0.0 if u < 0.3 else float(rng.choice([0.01, 0.03, 0.06]))
+                    isl.__init__(Xr, side(Xr), DELTAS_WIDE[int(rng.integers(len(DELTAS_WIDE)))], pop, rng, sh)
+                else:
+                    isl.__init__(best, Lbest, DELTAS[int(rng.integers(len(DELTAS)))], pop, rng, 0.0)
             if isl.kids % mig == 0 and len(islands) > 1 and isl.pop:
                 tgt = islands[(k + 1) % len(islands)]
                 R, E = _relax(isl.pop[0][1] * (tgt.B / isl.B), tgt.B)
